@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Face and Anatomy Lab</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1 data-i18n="app.title"></h1>
+  <div class="header-right">
+    <nav id="sections">
+      <button data-section="face" class="active" data-i18n="nav.face"></button>
+      <button data-section="anatomy" data-i18n="nav.anatomy"></button>
+    </nav>
+    <div class="seg" id="lang">
+      <button data-lang="en" aria-label="English">EN</button>
+      <button data-lang="de" aria-label="Deutsch">DE</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ============ FACE ============ -->
+<section id="face">
+  <p class="privacy" data-i18n="face.privacy"></p>
+  <nav class="subnav" id="face-modes">
+    <button data-mode="analyze" class="active" data-i18n="mode.analyze"></button>
+    <button data-mode="vault"><span data-i18n="mode.vault"></span> <span id="vault-badge" class="badge"></span></button>
+  </nav>
+
+  <div id="mode-analyze">
+    <div class="panel uploads">
+      <label class="drop">
+        <span class="drop-title" data-i18n="upload.front.title"></span>
+        <span class="drop-hint" data-i18n="upload.front.hint"></span>
+        <input type="file" id="file-front" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <label class="drop">
+        <span class="drop-title" data-i18n="upload.profile.title"></span>
+        <span class="drop-hint" data-i18n="upload.profile.hint"></span>
+        <input type="file" id="file-profile" accept="image/jpeg,image/png,image/webp">
+      </label>
+      <div class="save-row">
+        <button id="save-btn" disabled data-i18n="save.btn"></button>
+        <span id="save-msg" class="muted"></span>
+      </div>
+    </div>
+    <p id="status" class="status" role="status"></p>
+
+    <div id="results" hidden>
+      <nav class="tabs" id="face-tabs">
+        <button data-tab="overview" class="active" data-i18n="tab.overview"></button>
+        <button data-tab="symmetry" data-i18n="a.symmetry"></button>
+        <button data-tab="proportions" data-i18n="a.proportions"></button>
+        <button data-tab="eyes" data-i18n="a.eyes"></button>
+        <button data-tab="brows" data-i18n="a.brows"></button>
+        <button data-tab="nose" data-i18n="a.nose"></button>
+        <button data-tab="mouth" data-i18n="a.mouth"></button>
+        <button data-tab="jaw" data-i18n="a.jaw"></button>
+        <button data-tab="profile" data-i18n="a.profile"></button>
+        <button data-tab="mesh" data-i18n="tab.mesh"></button>
+      </nav>
+      <div id="aspect-view" class="split">
+        <div class="canvas-wrap"><canvas id="overlay" width="720" height="540"></canvas></div>
+        <div id="aspect-info"></div>
+      </div>
+      <div id="mesh-view" hidden>
+        <div id="mesh-canvas" class="gl-wrap"></div>
+        <div class="gl-controls">
+          <label><input type="checkbox" id="mesh-photo" checked> <span data-i18n="mesh.photo"></span></label>
+          <label><input type="checkbox" id="mesh-wire"> <span data-i18n="mesh.wire"></span></label>
+          <button id="mesh-reset" data-i18n="view.reset"></button>
+          <span class="muted" data-i18n="view.help"></span>
+        </div>
+        <p class="muted" data-i18n="mesh.note"></p>
+      </div>
+      <p class="muted fine" data-i18n="scores.note"></p>
+    </div>
+  </div>
+
+  <div id="mode-vault" hidden>
+    <div id="vault-setup" class="panel" hidden>
+      <h2 data-i18n="vault.setup.title"></h2>
+      <p><span data-i18n="vault.setup.p1"></span> <strong data-i18n="vault.setup.warn"></strong></p>
+      <form id="create-form">
+        <input type="password" id="create-pass" autocomplete="new-password" data-i18n-ph="vault.pass" minlength="12" required>
+        <input type="password" id="create-pass2" autocomplete="new-password" data-i18n-ph="vault.pass2" required>
+        <button type="submit" data-i18n="vault.create"></button>
+      </form>
+      <p class="muted" data-i18n="vault.restore.p"></p>
+      <label class="file-btn"><span data-i18n="vault.restore.btn"></span> <input type="file" id="import-file" accept="application/json"></label>
+    </div>
+    <div id="vault-locked" class="panel" hidden>
+      <h2 data-i18n="vault.locked.title"></h2>
+      <form id="unlock-form">
+        <input type="password" id="unlock-pass" autocomplete="current-password" data-i18n-ph="vault.pass" required>
+        <button type="submit" data-i18n="vault.unlock"></button>
+      </form>
+    </div>
+    <div id="vault-open" hidden>
+      <div class="panel row">
+        <button id="lock-btn" data-i18n="vault.lock"></button>
+        <button id="export-btn" data-i18n="vault.export"></button>
+        <button id="wipe-btn" class="danger" data-i18n="vault.wipe"></button>
+        <span class="muted" data-i18n="vault.idle"></span>
+      </div>
+      <div id="vault-list" class="grid"></div>
+      <p id="vault-empty" class="muted" hidden data-i18n="vault.empty"></p>
+    </div>
+    <p id="vault-msg" class="status" role="status"></p>
+    <details class="muted fine">
+      <summary data-i18n="vault.how.title"></summary>
+      <p data-i18n="vault.how.body"></p>
+    </details>
+  </div>
+</section>
+
+<!-- ============ ANATOMY ============ -->
+<section id="anatomy" hidden>
+  <p class="privacy" data-i18n="anatomy.privacy"></p>
+  <div class="gl-layout">
+    <div id="body-canvas" class="gl-wrap tall"></div>
+    <aside class="panel">
+      <h2 data-i18n="body.view"></h2>
+      <div class="seg" id="body-mode">
+        <button data-mode="real" class="active" data-i18n="body.real"></button>
+        <button data-mode="xray" data-i18n="body.xray"></button>
+      </div>
+      <h2 data-i18n="body.layers"></h2>
+      <label><input type="checkbox" data-layer="muscles" checked disabled> <span data-i18n="body.muscles"></span></label>
+      <label><input type="checkbox" data-layer="organs" checked disabled> <span data-i18n="body.organs"></span></label>
+      <label><input type="checkbox" data-layer="skeleton" disabled> <span data-i18n="body.skeleton"></span></label>
+      <button id="body-reset" data-i18n="view.reset"></button>
+      <p class="muted" data-i18n="body.help"></p>
+      <p id="body-label" class="part-label">&nbsp;</p>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p class="muted fine" data-i18n="footer.medical"></p>
+  <details class="muted fine">
+    <summary data-i18n="footer.privacy.title"></summary>
+    <p data-i18n="footer.privacy.p1"></p>
+    <p data-i18n="footer.privacy.p2"></p>
+    <p data-i18n="footer.privacy.p3"></p>
+    <p data-i18n="footer.privacy.p4"></p>
+  </details>
+</footer>
+
+<script src="vendor/face_mesh.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
