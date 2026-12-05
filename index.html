@@ -6,10 +6,13 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Measure face proportions from one photo and explore the human body in 3D. Private: everything runs in your browser.">
+  <meta name="theme-color" content="#080c12">
   <title>Face and Anatomy Lab</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="home">
+<a class="skip" href="#app" data-i18n="skip"></a>
 <div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
 <header>
   <h1><button id="brand" type="button" data-i18n="app.title"></button></h1>
@@ -40,10 +43,20 @@
   </div>
 </section>
 
+<section id="features" aria-label="Features">
+  <div class="feature-grid">
+    <article class="feature reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.2"/><path d="M4.5 21c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg><h3 data-i18n="feat.1.t"></h3><p data-i18n="feat.1.d"></p></article>
+    <article class="feature reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3 data-i18n="feat.2.t"></h3><p data-i18n="feat.2.d"></p></article>
+    <article class="feature reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg><h3 data-i18n="feat.3.t"></h3><p data-i18n="feat.3.d"></p></article>
+    <article class="feature reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><h3 data-i18n="feat.4.t"></h3><p data-i18n="feat.4.d"></p></article>
+  </div>
+</section>
+
 <main id="app" hidden>
 <!-- ============ FACE ============ -->
 <section id="face">
   <p class="privacy" data-i18n="face.privacy"></p>
+  <p id="trial-note" class="trial-note" hidden></p>
   <div class="steps">
     <div class="step"><span class="dot">1</span><div><b data-i18n="how.1.t"></b><span class="muted fine" data-i18n="how.1.d"></span></div></div>
     <div class="step"><span class="dot">2</span><div><b data-i18n="how.2.t"></b><span class="muted fine" data-i18n="how.2.d"></span></div></div>
@@ -173,12 +186,16 @@
 </main>
 
 <footer>
+  <div class="foot-main">
+    <strong class="foot-brand" data-i18n="app.title"></strong>
+    <nav class="legal-links" aria-label="Legal">
+      <button type="button" class="link" data-legal="privacy"></button>
+      <button type="button" class="link" data-legal="cookies"></button>
+      <button type="button" class="link" data-legal="terms"></button>
+      <button type="button" class="link" data-legal="imprint"></button>
+    </nav>
+  </div>
   <p class="muted fine" data-i18n="footer.medical"></p>
-  <nav class="legal-links">
-    <button type="button" class="link" data-legal="privacy"></button>
-    <button type="button" class="link" data-legal="cookies"></button>
-    <button type="button" class="link" data-legal="terms"></button>
-  </nav>
 </footer>
 
 <dialog id="legal"><div id="legal-body"></div><button id="legal-close" type="button" class="go-small"></button></dialog>
@@ -191,6 +208,18 @@
     <button type="button" class="link" data-legal="terms"></button></p>
   <p class="muted fine" id="consent-no"></p>
   <button id="consent-yes" type="button" class="go-small"></button>
+</dialog>
+<dialog id="paywall" aria-labelledby="paywall-title">
+  <h2 id="paywall-title" data-i18n="paywall.title"></h2>
+  <p data-i18n="paywall.text"></p>
+  <a id="pay-link" class="go-small" target="_blank" rel="noopener noreferrer" data-i18n="paywall.buy"></a>
+  <h3 data-i18n="paywall.have"></h3>
+  <form id="license-form">
+    <input type="text" id="license-input" autocomplete="off" spellcheck="false" data-i18n-ph="paywall.ph" required>
+    <button type="submit" data-i18n="paywall.activate"></button>
+  </form>
+  <p id="license-msg" class="status" role="status"></p>
+  <button id="paywall-close" type="button" data-i18n="paywall.close"></button>
 </dialog>
 <div id="wipe" aria-hidden="true"></div>
 <script src="vendor/face_mesh.js"></script>

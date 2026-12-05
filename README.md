@@ -90,3 +90,11 @@ A single photo cannot give a perfect 3D scan. The face surface comes from MediaP
 
 ## Colours
 Lines, markers, gauges, bars and rings share four bands: red below 40, yellow 40-69, green 70-89, blue 90 and up. The overview shows one rating, the mean of all areas. The 3D face view was removed.
+
+## Owner setup: trial and paywall
+The paywall is off until `js/config.js` has both `paymentUrl` and `licensePublicKey`.
+1. On your own computer run `node tools/license.mjs keygen`. It creates `license-private.jwk.json` (keep it secret; it is git-ignored) and prints the public key. Paste that into `licensePublicKey`.
+2. Create a payment link with your payment provider (for example a Stripe Payment Link) and put it into `paymentUrl`. Set `trialScans` to the number of free analyses.
+3. After a payment, run `node tools/license.mjs issue --days 30 --id some-label` and send the printed key to the buyer.
+The check runs on the visitor's device, so the site never sees who the buyer is. It is a trial limit, not copy protection: clearing browser data resets the counter, and a key can be shared. For stronger protection a small server that issues keys per payment is needed.
+Fill in the operator name, address and contact in `js/legal.js` before going public.

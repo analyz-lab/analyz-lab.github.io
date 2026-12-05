@@ -2,6 +2,7 @@
 import { analyzeFront, analyzeProfile, TIERS, tierIndex, overallScore } from './metrics.js';
 import { createOverlay } from './overlay.js';
 import { AppError } from './errors.js';
+import { countUp } from './polish.js';
 import { t, metricText, unitText, formatNumber, errorText } from './i18n.js';
 
 // Every photo is analysed at the same working size (long side), so the measurements do not depend on
@@ -88,7 +89,7 @@ const fmt = (m) => `${formatNumber(m.value, m.unit === 'ratio' ? 2 : 1)}${unitTe
 export const band = (s) => (s >= 90 ? 'great' : s >= 70 ? 'good' : s >= 40 ? 'ok' : 'low');
 const warningText = (w) => t(w.key, w.params);
 
-export function initFace({ onSave }) {
+export function initFace({ onSave, paywall }) {
   const ui = {
     status: $('status'), results: $('results'), tabs: $('face-tabs'), aspectView: $('aspect-view'),
     overlay: $('overlay'), info: $('aspect-info'), save: $('save-btn'), saveMsg: $('save-msg'),
@@ -107,10 +108,12 @@ export function initFace({ onSave }) {
   async function analyze(kind, blob, fromVault) {
     setStatus(() => t('status.analyzing'));
     try {
+      if (!fromVault && kind === 'front') await paywall.beforeScan();
       const canvas = await loadCanvas(blob);
       const lms = await detect(canvas);
       const result = kind === 'front' ? analyzeFront(lms, canvas.width, canvas.height) : analyzeProfile(lms, canvas.width, canvas.height);
       state[kind] = { id: nextId++, canvas, lms, result, fromVault, saved: fromVault };
+      if (!fromVault && kind === 'front') paywall.countScan();
       setStatus(() => result.warnings.map(warningText).join(' '), result.warnings.length ? 'warn' : '');
       if (kind === 'front' && tab === 'profile' && !state.profile) tab = 'overview';
       refresh();
@@ -267,7 +270,7 @@ function ringEl(score) {
   svg.setAttribute('viewBox', '0 0 120 120'); svg.setAttribute('class', `ring ${band(score)}`);
   const mk = (cls, extra) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', '60'); e.setAttribute('cy', '60'); e.setAttribute('r', String(r)); e.setAttribute('class', cls); for (const [k, v] of Object.entries(extra || {})) e.setAttribute(k, v); return e; };
   const arc = mk('arc', { 'stroke-dasharray': `${(c * score) / 100} ${c}`, transform: 'rotate(-90 60 60)' });
-  const num = document.createElementNS(NS, 'text'); num.setAttribute('x', '60'); num.setAttribute('y', '66'); num.setAttribute('class', 'ring-num'); num.setAttribute('text-anchor', 'middle'); num.textContent = String(score);
+  const num = document.createElementNS(NS, 'text'); num.setAttribute('x', '60'); num.setAttribute('y', '66'); num.setAttribute('class', 'ring-num'); num.setAttribute('text-anchor', 'middle'); countUp(num, score);
   svg.append(mk('track'), arc, num);
   return svg;
 }

@@ -3,6 +3,8 @@ import { initVaultUI } from './vault-ui.js';
 import { initAnatomy } from './anatomy.js';
 import { applyStatic, setLang } from './i18n.js';
 import { initLegal } from './legal.js';
+import { initPolish } from './polish.js';
+import { initPaywall } from './paywall.js';
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -27,13 +29,15 @@ function showMode(mode) {
 
 applyStatic();
 initLegal();
+initPolish();
+const paywall = initPaywall();
 $('lang').addEventListener('click', (e) => {
   const l = e.target.closest('button')?.dataset.lang;
   if (l) setLang(l);
 });
 
 let vaultUI = null;
-const face = initFace({ onSave: (items) => vaultUI.save(items) });
+const face = initFace({ onSave: (items) => vaultUI.save(items), paywall });
 vaultUI = initVaultUI({ face, showAnalyze: () => showMode('analyze'), showVault: () => showMode('vault') });
 vaultUI.show();
 
