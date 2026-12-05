@@ -51,9 +51,15 @@ export function estimateYaw(lms, w, h) {
   return deg(Math.atan2(Math.abs(P[263][2] - P[33][2]), Math.abs(P[263][0] - P[33][0])));
 }
 
+// 100 only at the centre of the reference range (or at 0 for "smaller is better" ranges). The range edge scores 85,
+// and the score reaches 0 at 60% of `tol` beyond the edge, so being merely "inside the range" is not enough for a top score.
+const TOL_SCALE = 0.6;
 export function scoreRange(value, [lo, hi], tol) {
-  const dist = value < lo ? lo - value : value > hi ? value - hi : 0;
-  return Math.round(Math.max(0, 100 * (1 - dist / tol)));
+  const centre = lo === 0 ? 0 : (lo + hi) / 2;
+  const half = hi - centre;
+  const d = Math.abs(value - centre);
+  if (d <= half) return Math.round(100 - 15 * d / half);
+  return Math.round(Math.max(0, 85 * (1 - (d - half) / (tol * TOL_SCALE))));
 }
 
 function metric(aspect, id, label, value, unit, range, tol, note, draw, angle) {
@@ -231,4 +237,6 @@ export function tierIndex(score) {
   TIERS.forEach((tier, i) => { if (score >= tier.min) idx = i; });
   return idx;
 }
-export const overallScore = (scores) => Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+// The overall score is the mean of the aspects, raised to a power so that the top of the ladder is hard to reach:
+// a mean of 80 gives 71, a mean of 90 gives 85, and only a near-perfect mean of 97 gives 95.
+export const overallScore = (scores) => Math.round(100 * Math.pow(scores.reduce((a, b) => a + b, 0) / scores.length / 100, 1.5));

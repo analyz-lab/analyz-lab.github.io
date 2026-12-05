@@ -64,7 +64,10 @@ assert.ok(turned.yaw > 15 && turned.warnings.length === 1);
 
 // 5. scoreRange edges.
 assert.equal(scoreRange(5, [2, 8], 8), 100);
-assert.equal(scoreRange(10, [2, 8], 8), 75);
+assert.equal(scoreRange(8, [2, 8], 8), 85, 'the range edge scores 85');
+assert.equal(scoreRange(10, [2, 8], 8), 50);
+assert.equal(scoreRange(0, [0, 2], 4), 100, 'smaller-is-better ranges peak at 0');
+assert.equal(scoreRange(2, [0, 2], 4), 85);
 assert.equal(scoreRange(100, [2, 8], 8), 0);
 
 // 6. Profile: same profile facing right and facing left (mirrored) must give identical numbers.
@@ -95,5 +98,8 @@ assert.equal(tier(40), 'ltn'); assert.equal(tier(67), 'mtn'); assert.equal(tier(
 assert.equal(tier(92), 'chad'); assert.equal(tier(93), 'adamlite');
 assert.equal(tier(100), 'adamlite', 'True Adam can never be reached, even with a perfect score');
 assert.equal(TIERS.at(-1).key, 'trueadam');
-assert.equal(overallScore([60, 70, 81]), 70);
+assert.equal(overallScore([60, 70, 81]), 59);
+assert.equal(overallScore([80, 80, 80]), 72);
+assert.equal(overallScore([90, 90, 90]), 85);
+assert.equal(overallScore([100, 100]), 100);
 console.log('ranking tests passed');
