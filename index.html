@@ -6,22 +6,18 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Measure face proportions from one photo and explore the human body in 3D. Private: everything runs in your browser.">
+  <meta name="description" content="Measure face proportions from one photo and see where they land on a ranking ladder. Private: everything runs in your browser.">
   <meta name="theme-color" content="#080c12">
-  <title>Face and Anatomy Lab</title>
+  <title>Face Lab</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body class="home">
+<body>
 <a class="skip" href="#app" data-i18n="skip"></a>
 <div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
 <header>
   <h1><button id="brand" type="button" data-i18n="app.title"></button></h1>
   <div class="header-right">
-    <nav id="sections">
-      <button data-section="face" class="active" data-i18n="nav.face"></button>
-      <button data-section="anatomy" data-i18n="nav.anatomy"></button>
-    </nav>
     <div class="seg" id="lang">
       <button data-lang="en" aria-label="English">EN</button>
       <button data-lang="de" aria-label="Deutsch">DE</button>
@@ -29,31 +25,19 @@
   </div>
 </header>
 
-<section id="home">
-  <div class="hero">
-    <p class="eyebrow" data-i18n="home.eyebrow"></p>
-    <h2 class="hero-title" data-i18n="home.title"></h2>
-    <p class="hero-sub" data-i18n="home.sub"></p>
-    <button id="go-analyze" class="go" type="button"><span class="go-ring"></span><span class="go-label" data-i18n="home.analyze"></span></button>
-    <button id="go-anatomy" class="link" type="button" data-i18n="home.anatomy"></button>
-    <ul class="chips">
-      <li data-i18n="home.chip1"></li>
-      <li data-i18n="home.chip2"></li>
-      <li data-i18n="home.chip3"></li>
-    </ul>
+<section id="intro" aria-label="Intro">
+  <div class="intro-stage">
+    <div id="hammer" class="hammer" role="img" aria-label="A hammer spinning as you scroll"></div>
+    <div class="intro-text">
+      <h2 class="hero-title" data-i18n="intro.title"></h2>
+      <p class="hero-sub" data-i18n="intro.sub"></p>
+    </div>
+    <p id="intro-end" class="intro-end" data-i18n="intro.end"></p>
+    <p class="scroll-cue" data-i18n="intro.scroll"></p>
   </div>
 </section>
 
-<section id="features" aria-label="Features">
-  <div class="feature-grid">
-    <article class="feature reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="4.2"/><path d="M4.5 21c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg><h3 data-i18n="feat.1.t"></h3><p data-i18n="feat.1.d"></p></article>
-    <article class="feature reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><h3 data-i18n="feat.2.t"></h3><p data-i18n="feat.2.d"></p></article>
-    <article class="feature reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12L4 7.5M12 12v9"/></svg><h3 data-i18n="feat.3.t"></h3><p data-i18n="feat.3.d"></p></article>
-    <article class="feature reveal"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg><h3 data-i18n="feat.4.t"></h3><p data-i18n="feat.4.d"></p></article>
-  </div>
-</section>
-
-<main id="app" hidden>
+<main id="app">
 <!-- ============ FACE ============ -->
 <section id="face">
   <p class="privacy" data-i18n="face.privacy"></p>
@@ -149,44 +133,6 @@
   </div>
 </section>
 
-<!-- ============ ANATOMY ============ -->
-<section id="anatomy" hidden>
-  <p class="privacy" data-i18n="anatomy.privacy"></p>
-  <div class="gl-layout">
-    <div class="gl-box"><div id="body-canvas" class="gl-wrap tall"></div><p id="body-loading" class="gl-loading" role="status" data-i18n="body.loading"></p></div>
-    <aside class="panel">
-      <h2 data-i18n="body.view"></h2>
-      <div class="seg" id="body-mode">
-        <button data-mode="real" class="active" data-i18n="body.real"></button>
-        <button data-mode="xray" data-i18n="body.xray"></button>
-      </div>
-      <h2 data-i18n="body.layers"></h2>
-      <label class="chk"><input type="checkbox" data-layer="muscles" checked disabled> <span data-i18n="body.muscles"></span></label>
-      <label class="chk"><input type="checkbox" id="body-cut" checked disabled> <span data-i18n="body.cut"></span></label>
-      <label class="chk"><input type="checkbox" data-layer="organs" checked disabled> <span data-i18n="body.organs"></span></label>
-      <label class="chk"><input type="checkbox" data-layer="skeleton" disabled> <span data-i18n="body.skeleton"></span></label>
-      <label class="chk"><input type="checkbox" data-layer="nerves" checked disabled> <span data-i18n="body.nerves"></span></label>
-      <label class="chk"><input type="checkbox" data-layer="vessels" checked disabled> <span data-i18n="body.vessels"></span></label>
-      <div id="face-picker">
-        <h2 data-i18n="body.face"></h2>
-        <div class="seg" id="char-face">
-          <button data-face="Noah" data-i18n="body.face.noah" disabled></button>
-          <button data-face="Marcus" data-i18n="body.face.marcus" disabled></button>
-          <button data-face="Kenji" data-i18n="body.face.kenji" disabled></button>
-        </div>
-      </div>
-      <h2 data-i18n="body.focus"></h2>
-      <div class="seg" id="body-focus">
-        <button data-focus="full" data-i18n="body.focus.full"></button>
-        <button data-focus="torso" data-i18n="body.focus.torso"></button>
-        <button data-focus="head" data-i18n="body.focus.head"></button>
-      </div>
-      <button id="body-reset" data-i18n="view.reset"></button>
-      <p class="muted" data-i18n="body.help"></p>
-      <p id="body-label" class="part-label">&nbsp;</p>
-    </aside>
-  </div>
-</section>
 </main>
 
 <footer>

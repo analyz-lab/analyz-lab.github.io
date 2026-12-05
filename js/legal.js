@@ -35,7 +35,7 @@ const DOCS = {
     ],
     terms: [
       ['Purpose', 'The site is for education and entertainment. It is not a medical device and gives no diagnosis, treatment advice or judgement of attractiveness, health or worth.'],
-      ['Estimates and limits', 'Measurements come from automatic landmark detection on a single photo and are estimates. They change with camera angle, lens, lighting, expression and pose. The anatomy model is a simplified procedural illustration, not a licensed or clinically accurate atlas.'],
+      ['Estimates and limits', 'Measurements come from automatic landmark detection on a single photo and are estimates. They change with camera angle, lens, lighting, expression and pose.'],
       ['Ranking ladder', 'The ranking ladder (Sub 3 to Adamlite) borrows community slang and only shows how closely measured proportions match reference ranges. It is not a scientific rating of a person, and the top rung, True Adam, is a theoretical ideal that cannot be reached.'],
       ['Your photos', 'Only use photos of yourself or of people who agreed. Do not use photos of children without a guardian\'s consent. Do not use the site to harass, identify or profile people.'],
       ['Free trial and paid access', 'A number of analyses is free. Further analyses may require a licence key, whose price, duration and payment terms are shown before you buy. Licence keys are personal and may not be resold. If you are a consumer in the EU you may have a 14-day right of withdrawal for digital content, which ends early once you ask for immediate access and acknowledge this; the details are shown at purchase.'],
@@ -73,7 +73,7 @@ const DOCS = {
     ],
     terms: [
       ['Zweck', 'Die Seite dient der Bildung und Unterhaltung. Sie ist kein Medizinprodukt und gibt keine Diagnose, keine Behandlungshinweise und kein Urteil über Attraktivität, Gesundheit oder Wert.'],
-      ['Schätzungen und Grenzen', 'Messwerte stammen aus automatischer Punkterkennung auf einem einzelnen Foto und sind Schätzungen. Sie ändern sich mit Kamerawinkel, Objektiv, Licht, Ausdruck und Haltung. Das Anatomiemodell ist eine vereinfachte, prozedurale Darstellung und kein lizenzierter oder klinisch genauer Atlas.'],
+      ['Schätzungen und Grenzen', 'Messwerte stammen aus automatischer Punkterkennung auf einem einzelnen Foto und sind Schätzungen. Sie ändern sich mit Kamerawinkel, Objektiv, Licht, Ausdruck und Haltung.'],
       ['Rangleiter', 'Die Rangleiter (Sub 3 bis Adamlite) greift Slang aus dem Netz auf und zeigt nur, wie nah gemessene Proportionen an Referenzbereichen liegen. Sie ist keine wissenschaftliche Bewertung eines Menschen, und die oberste Stufe, True Adam, ist ein theoretisches Ideal, das nicht erreicht werden kann.'],
       ['Deine Fotos', 'Nutze nur Fotos von dir oder von Personen, die einverstanden sind. Nutze keine Fotos von Kindern ohne Einwilligung der Sorgeberechtigten. Nutze die Seite nicht, um Menschen zu belästigen, zu identifizieren oder zu profilieren.'],
       ['Testphase und kostenpflichtiger Zugang', 'Eine Anzahl von Analysen ist kostenlos. Weitere Analysen können einen Lizenzschlüssel erfordern; Preis, Laufzeit und Zahlungsbedingungen werden vor dem Kauf angezeigt. Lizenzschlüssel sind persönlich und dürfen nicht weiterverkauft werden. Als Verbraucher in der EU hast du bei digitalen Inhalten möglicherweise ein 14-tägiges Widerrufsrecht, das vorzeitig erlischt, wenn du die sofortige Bereitstellung verlangst und dies bestätigst; die Einzelheiten werden beim Kauf angezeigt.'],

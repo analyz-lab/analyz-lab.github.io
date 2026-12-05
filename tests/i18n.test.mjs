@@ -10,11 +10,10 @@ const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (f) => fs.readFileSync(path.join(root, f), 'utf8');
 
 const i18n = await import('../js/i18n.js');
-const { _tables, t, setLang, metricText, unitText, partLabel, formatNumber, errorText } = i18n;
+const { _tables, t, setLang, metricText, unitText, formatNumber, errorText } = i18n;
 const { analyzeFront, analyzeProfile, ASPECTS } = await import('../js/metrics.js');
 const { AppError } = await import('../js/errors.js');
-const { buildBody } = await import('../js/anatomy.js');
-const { TEXT, METRICS_DE, PARTS_DE, UNIT_KEYS } = _tables;
+const { TEXT, METRICS_DE, UNIT_KEYS } = _tables;
 
 // 1. English and German have exactly the same keys and the same {placeholders}.
 const en = Object.keys(TEXT.en).sort(), de = Object.keys(TEXT.de).sort();
@@ -55,20 +54,7 @@ assert.ok(ids.size >= 35, `only ${ids.size} metrics found`);
 assert.deepEqual([...ids].sort(), Object.keys(METRICS_DE).sort(), 'German metric table has entries for metrics that do not exist, or misses some');
 for (const u of Object.keys(UNIT_KEYS)) assert.ok(TEXT.de[UNIT_KEYS[u]]);
 
-// 6. Every 3D body part name can be shown in German.
-const names = new Set();
-buildBody().body.traverse((o) => { if (o.userData?.name) names.add(o.userData.name); });
-assert.ok(names.size > 70, `only ${names.size} part names`);
-setLang('de');
-for (const n of names) assert.ok(partLabel(n) && !partLabel(n).includes('SIDE'), `bad German name for ${n}`);
-assert.equal(partLabel('Biceps (right)'), 'Bizeps (rechts)');
-assert.equal(partLabel('Gastrocnemius (calf, left)'), 'Zwillingswadenmuskel (Wade, links)');
-assert.equal(partLabel('Heart'), 'Herz');
-setLang('en');
-assert.equal(partLabel('Biceps (right)'), 'Biceps (right)');
-assert.throws(() => { setLang('de'); partLabel('Invented muscle'); }, /Missing de text/);
-
-// 7. Behaviour of the helpers.
+// 6. Behaviour of the helpers.
 setLang('de');
 assert.equal(formatNumber(1.5, 2), '1,50');
 assert.equal(metricText({ id: 'ic', label: 'x', note: 'y' }).label, 'Augenabstand : Augenbreite');
@@ -81,4 +67,4 @@ assert.throws(() => t('no.such.key'), /Missing en text/);
 assert.throws(() => t('warn.turned'), /Missing parameter deg/);
 assert.throws(() => setLang('fr'), /Unsupported language/);
 
-console.log(`i18n tests passed (${en.length} texts, ${ids.size} measurements, ${names.size} body part names, ${used.size} keys used in code)`);
+console.log(`i18n tests passed (${en.length} texts, ${ids.size} measurements, ${used.size} keys used in code)`);

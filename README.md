@@ -1,17 +1,16 @@
-# Face and Anatomy Lab
+# Face Lab
 
-A static website (no server, no accounts, no build step) with two separate sections:
+A static website (no server, no accounts, no build step) that opens with a scroll-driven intro (a 3D hammer that spins as you scroll) and then the analyzer:
 
 0. English and German, switch at the top right (it follows your browser language at first and remembers your choice).
 1. **Face analyzer** - upload a front photo (and optionally a side photo). It finds 468 landmarks in your browser,
    measures symmetry, proportions, eyes, brows, nose, mouth, jaw and side profile, scores each area against reference
    ranges, shows each area zoomed in with its measurement lines, and ranks the overall result on a ladder.
    **Private photos** lets you save photos encrypted on your own device and compare scores over time.
-2. **3D anatomy** - a generic stylized body, realistic or X-ray (muscles, organs, skeleton), spin with drag.
 
 ## Run it on your computer
 
-    cd face-anatomy-lab
+    cd face-lab
     python3 -m http.server 8000
 
 Then open http://localhost:8000 in Chrome, Edge or Firefox. (Opening index.html by double-click will not work:
@@ -54,7 +53,6 @@ numbers. Side-profile landmarks are less reliable than front ones.
 ## 3D notes
 
 - The body is a generic educational model built from simple shapes, not medically exact and not made from your photos.
-  To use a professional anatomy model, replace `buildBody()` in `js/anatomy.js` with a loader for a licensed glTF file.
 
 ## Files
 
@@ -62,8 +60,8 @@ numbers. Side-profile landmarks are less reliable than front ones.
     js/metrics.js                      all face measurements and scores (pure functions)
     js/i18n.js                         English and German texts, number formats, error texts
     js/face.js                         face screen
+    js/hammer.js                       the 3D hammer in the scroll intro (three.js, procedural)
     js/vault.js, js/vault-ui.js        encrypted storage and its screen
-    js/anatomy.js, js/viewer.js        3D body and the shared spin controls
     vendor/                            three.js (MIT) and Google MediaPipe Face Mesh (Apache-2.0), unmodified
     robots.txt, .nojekyll, _headers    hosting files
     tests/metrics.test.mjs             node tests/metrics.test.mjs
@@ -79,17 +77,13 @@ The "Choose file" button text comes from your browser, not from this site.
 
 - Entrance notice plus privacy policy, cookie policy and terms of use (EN/DE, `js/legal.js`). The site sets no cookies; it stores only the language, the consent flag and the optional encrypted vault in the browser. **Before publishing, fill in the operator name and address placeholder in `js/legal.js` (German law requires an imprint) and have the texts checked.**
 - Analysis view: a scan sweep, then outlines and measurements are drawn one after another (about ten seconds), thin lines with a very small glow, numbered markers pushed apart so they do not overlap, range gauges per measurement and an overall score ring.
-- Realistic body: sculpted torso (chest, abdomen, back), head with face and hair, shorts. Still a procedural model, not a scan.
 
 ## Honest limits
 
 A single photo cannot give a perfect 3D scan. The face surface comes from MediaPipe landmark depth; the back of the head is inferred.
 
-## Realistic character (Blender)
-`assets/character.glb` is a muscular, lean character made in Blender (MPFB base body) with underpants, swept-back hair and three swappable faces (Noah, Marcus, Kenji) stored as morph targets. The anatomy view's "Realistic" mode shows it; the hair drifts slowly backwards (`js/character.js`). `vendor/GLTFLoader.js` is the three.js 0.170 loader. X-ray mode still uses the procedural body. Limits: the skin has no photo texture, and the hair is simple ribbon strands.
-
 ## Colours
-Lines, markers, gauges, bars and rings share four bands: red below 40, yellow 40-69, green 70-89, blue 90 and up. The overview shows one rating, the mean of all areas. The 3D face view was removed.
+Lines, markers, gauges, bars and rings share four bands: red below 40, yellow 40-69, green 70-89, blue 90 and up. The overview shows one rating, the mean of all areas.
 
 ## Owner setup: trial and paywall
 The paywall is off until `js/config.js` has both `paymentUrl` and `licensePublicKey`.

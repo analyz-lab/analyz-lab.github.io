@@ -7,16 +7,12 @@ const STORE_KEY = 'lang';
 
 const TEXT = {
   en: {
-    'app.title': 'Face and Anatomy Lab',
-    'home.eyebrow': 'Private, in your browser', 'home.title': 'Explore faces and anatomy',
-    'home.sub': 'Measure the proportions of a face from one photo, see where it lands on a ranking ladder, and explore the human body layer by layer. Everything runs privately in your browser.',
-    'home.analyze': 'Analyze', 'home.anatomy': 'or explore the 3D anatomy',
-    'home.chip1': 'Photos never leave your device', 'home.chip2': 'English and Deutsch', 'home.chip3': 'No account, no tracking',
+    'app.title': 'Face Lab',
+    'intro.title': 'Face Lab', 'intro.sub': 'Measure your face. Rank it. Improve it.', 'intro.scroll': 'Scroll down', 'intro.end': 'Add a photo below to begin.',
     'how.1.t': 'Add a photo', 'how.1.d': 'A front photo, and a side photo if you like.',
     'how.2.t': 'Explore each area', 'how.2.d': 'Lines, angles and a score for eyes, nose, mouth, jaw and more.',
     'how.3.t': 'Rank and save', 'how.3.d': 'See where the result lands on the ladder and keep photos in your private vault.',
     'upload.choose': 'Choose or drop a photo',
-    'nav.face': 'Face analyzer', 'nav.anatomy': '3D anatomy',
     'face.privacy': 'Your photos are processed in this browser tab and never uploaded. Saved photos are encrypted with your passphrase on this device only.',
     'mode.analyze': 'Analyze', 'mode.vault': 'Private photos',
     'badge.locked': 'locked', 'badge.open': 'open',
@@ -30,7 +26,6 @@ const TEXT = {
     'a.symmetry': 'Symmetry', 'a.proportions': 'Proportions', 'a.eyes': 'Eye area', 'a.brows': 'Brows',
     'a.nose': 'Nose', 'a.mouth': 'Mouth & lips', 'a.jaw': 'Jaw & chin', 'a.profile': 'Side profile',
     
-    'view.reset': 'Reset view',
     'view.help': 'Drag to spin. Double-click to start or stop auto-spin. Scroll to zoom.',
     
     'scores.note': 'Scores show how close each measurement is to a commonly cited reference range, from 0 to 100. They measure geometry, not attractiveness or health, and the ranges are approximate and not calibrated to any population.',
@@ -78,26 +73,16 @@ const TEXT = {
     'err.import_blocked': 'This device already has a vault; import is only allowed into an empty browser',
     'err.blocked': 'Close other tabs of this site, then try again',
     'err.insecure': 'The vault needs HTTPS or localhost. Open this site over https:// or from http://localhost.',
-    'anatomy.privacy': 'A generic educational model. It is not made from your photos and is not medically exact.',
-    'body.view': 'View', 'body.real': 'Realistic', 'body.xray': 'X-ray', 'body.layers': 'Layers (X-ray)',
-    'body.muscles': 'Muscles', 'body.organs': 'Organs', 'body.skeleton': 'Skeleton', 'body.nerves': 'Nerves', 'body.vessels': 'Blood vessels',
-    'body.cut': 'Open the front of the torso', 'body.face': 'Face', 'body.face.noah': 'Noah', 'body.face.marcus': 'Marcus', 'body.face.kenji': 'Kenji', 'body.focus': 'Zoom to', 'body.focus.full': 'Whole body', 'body.focus.torso': 'Torso', 'body.focus.head': 'Head',
-    'body.help': 'Drag to spin. Double-click to start or stop auto-spin. Scroll to zoom. Hover a part to see its name.',
     
     
     'tier.about': 'About this ranking', 'tier.title': 'Ranking', 'tier.sub3': 'Sub 3', 'tier.sub5': 'Sub 5', 'tier.ltn': 'LTN', 'tier.mtn': 'MTN', 'tier.htn': 'HTN', 'tier.chadlite': 'Chadlite', 'tier.chad': 'Chad', 'tier.adamlite': 'Adamlite', 'tier.trueadam': 'True Adam',
     'tier.note': 'The ranking ladder is a community slang scale (Sub 3, Sub 5, LTN, MTN, HTN, Chadlite, Chad, Adamlite, True Adam). True Adam is a theoretical perfect face that no one can reach, so it stays locked. A weak jaw or eye area also holds the whole ranking back. Here it only shows how closely your measured proportions match the reference ranges. It is not a measure of attractiveness, health or worth, and the claim that looks decide a life is not supported by science.',
     'phase.step': 'Step {i} of {n}', 'phase.scan': 'Finding the face points', 'phase.outline': 'Tracing the outlines ({i}/{n})', 'phase.measure': 'Measuring: {name}', 'phase.score': 'Scoring the measurements',
-    'feat.1.t': 'Measure', 'feat.1.d': 'Landmarks are placed on your photo and every proportion is compared with a reference range.',
-    'feat.2.t': 'Rank', 'feat.2.d': 'Each area gets a score and a colour, and the overall result lands on a ladder from Sub 3 to Adamlite.',
-    'feat.3.t': 'Explore', 'feat.3.d': 'Spin a 3D body and peel back muscles, organs, bones, nerves and blood vessels.',
-    'feat.4.t': 'Stay private', 'feat.4.d': 'Photos never leave your device. Saved results are encrypted with your passphrase, and we cannot read them.',
     'trial.left': 'Free analyses left in your trial: {n}', 'trial.over': 'Your free trial is finished',
     'paywall.title': 'Your free trial is finished', 'paywall.text': 'You have used your free analyses. A licence key unlocks unlimited analyses. Everything still runs on your device and your photos are never uploaded.',
     'paywall.buy': 'Get a licence', 'paywall.have': 'Already have a key?', 'paywall.ph': 'Paste your licence key', 'paywall.activate': 'Activate', 'paywall.close': 'Close',
     'license.ok': 'Licence activated.', 'err.license_invalid': 'That licence key is not valid.', 'err.license_expired': 'That licence key has expired.',
     'err.trial_over': 'Your free trial is finished. Unlock with a licence key to continue.', 'skip': 'Skip to content',
-    'body.loading': 'Loading the 3D model…',
     'overview.overall': 'Overall balance of the measured proportions. Use the tabs above for the details of each area.',
     'footer.medical': 'Educational and informational only. Not medical advice, and not a measure of attractiveness or health. An independent project.',
     'tab.ascend': 'How to ascend',
@@ -132,16 +117,12 @@ const TEXT = {
     'tip.gen.4': 'Get a haircut and grooming that suit your face shape. A good barber is cheap and works at once.',
   },
   de: {
-    'app.title': 'Gesichts- und Anatomie-Labor',
-    'home.eyebrow': 'Privat, in deinem Browser', 'home.title': 'Gesichter und Anatomie entdecken',
-    'home.sub': 'Miss die Proportionen eines Gesichts aus einem Foto, sieh, wo es auf der Rangleiter landet, und erkunde den menschlichen Körper Schicht für Schicht. Alles läuft privat in deinem Browser.',
-    'home.analyze': 'Analysieren', 'home.anatomy': 'oder die 3D-Anatomie erkunden',
-    'home.chip1': 'Fotos verlassen nie dein Gerät', 'home.chip2': 'Deutsch und English', 'home.chip3': 'Kein Konto, kein Tracking',
+    'app.title': 'Gesichts-Labor',
+    'intro.title': 'Gesichts-Labor', 'intro.sub': 'Miss dein Gesicht. Ordne es ein. Verbessere es.', 'intro.scroll': 'Nach unten scrollen', 'intro.end': 'Lade unten ein Foto hoch, um zu beginnen.',
     'how.1.t': 'Foto hinzufügen', 'how.1.d': 'Ein Frontfoto und, wenn du magst, ein Seitenfoto.',
     'how.2.t': 'Bereiche erkunden', 'how.2.d': 'Linien, Winkel und eine Bewertung für Augen, Nase, Mund, Kiefer und mehr.',
     'how.3.t': 'Einordnen und speichern', 'how.3.d': 'Sieh, wo das Ergebnis auf der Leiter landet, und bewahre Fotos im privaten Tresor auf.',
     'upload.choose': 'Foto wählen oder hierher ziehen',
-    'nav.face': 'Gesichtsanalyse', 'nav.anatomy': '3D-Anatomie',
     'face.privacy': 'Deine Fotos werden in diesem Browser-Tab verarbeitet und nie hochgeladen. Gespeicherte Fotos werden mit deiner Passphrase verschlüsselt und bleiben nur auf diesem Gerät.',
     'mode.analyze': 'Analysieren', 'mode.vault': 'Private Fotos',
     'badge.locked': 'gesperrt', 'badge.open': 'offen',
@@ -155,7 +136,6 @@ const TEXT = {
     'a.symmetry': 'Symmetrie', 'a.proportions': 'Proportionen', 'a.eyes': 'Augenpartie', 'a.brows': 'Augenbrauen',
     'a.nose': 'Nase', 'a.mouth': 'Mund und Lippen', 'a.jaw': 'Kiefer und Kinn', 'a.profile': 'Seitenprofil',
     
-    'view.reset': 'Ansicht zurücksetzen',
     'view.help': 'Ziehen zum Drehen. Doppelklick startet oder stoppt die Auto-Drehung. Scrollen zum Zoomen.',
     
     'scores.note': 'Die Werte zeigen von 0 bis 100, wie nah jede Messung an einem häufig genannten Referenzbereich liegt. Sie messen Geometrie, nicht Attraktivität oder Gesundheit, und die Bereiche sind ungefähr und an keine Bevölkerungsgruppe angepasst.',
@@ -203,26 +183,16 @@ const TEXT = {
     'err.import_blocked': 'Auf diesem Gerät gibt es schon einen Tresor; Importieren ist nur in einem leeren Browser erlaubt',
     'err.blocked': 'Schließe andere Tabs dieser Seite und versuche es erneut',
     'err.insecure': 'Der Tresor braucht HTTPS oder localhost. Öffne diese Seite über https:// oder http://localhost.',
-    'anatomy.privacy': 'Ein allgemeines Lernmodell. Es wird nicht aus deinen Fotos erstellt und ist medizinisch nicht exakt.',
-    'body.view': 'Ansicht', 'body.real': 'Realistisch', 'body.xray': 'Röntgen', 'body.layers': 'Ebenen (Röntgen)',
-    'body.muscles': 'Muskeln', 'body.organs': 'Organe', 'body.skeleton': 'Skelett', 'body.nerves': 'Nerven', 'body.vessels': 'Blutgefäße',
-    'body.cut': 'Vorderseite des Rumpfes öffnen', 'body.face': 'Gesicht', 'body.face.noah': 'Noah', 'body.face.marcus': 'Marcus', 'body.face.kenji': 'Kenji', 'body.focus': 'Zoom auf', 'body.focus.full': 'Ganzer Körper', 'body.focus.torso': 'Rumpf', 'body.focus.head': 'Kopf',
-    'body.help': 'Ziehen zum Drehen. Doppelklick startet oder stoppt die Auto-Drehung. Scrollen zum Zoomen. Fahre über ein Teil, um seinen Namen zu sehen.',
     
     
     'tier.about': 'Über diesen Rang', 'tier.title': 'Rang', 'tier.sub3': 'Sub 3', 'tier.sub5': 'Sub 5', 'tier.ltn': 'LTN', 'tier.mtn': 'MTN', 'tier.htn': 'HTN', 'tier.chadlite': 'Chadlite', 'tier.chad': 'Chad', 'tier.adamlite': 'Adamlite', 'tier.trueadam': 'True Adam',
     'tier.note': 'Die Rangleiter ist eine Slang-Skala aus dem Netz (Sub 3, Sub 5, LTN, MTN, HTN, Chadlite, Chad, Adamlite, True Adam). True Adam ist ein theoretisch perfektes Gesicht, das niemand erreichen kann, deshalb bleibt es gesperrt. Ein schwacher Kiefer oder Augenbereich hält außerdem den ganzen Rang zurück. Hier zeigt sie nur, wie nah deine gemessenen Proportionen an den Referenzbereichen liegen. Sie sagt nichts über Attraktivität, Gesundheit oder Wert aus, und die Behauptung, das Aussehen entscheide über ein Leben, ist wissenschaftlich nicht belegt.',
     'phase.step': 'Schritt {i} von {n}', 'phase.scan': 'Gesichtspunkte werden gefunden', 'phase.outline': 'Umrisse werden nachgezeichnet ({i}/{n})', 'phase.measure': 'Messung: {name}', 'phase.score': 'Messwerte werden bewertet',
-    'feat.1.t': 'Messen', 'feat.1.d': 'Auf deinem Foto werden Gesichtspunkte gesetzt und jede Proportion wird mit einem Referenzbereich verglichen.',
-    'feat.2.t': 'Einordnen', 'feat.2.d': 'Jeder Bereich bekommt eine Punktzahl und eine Farbe, und das Gesamtergebnis landet auf einer Leiter von Sub 3 bis Adamlite.',
-    'feat.3.t': 'Entdecken', 'feat.3.d': 'Drehe einen 3D-Körper und blende Muskeln, Organe, Knochen, Nerven und Blutgefäße ein.',
-    'feat.4.t': 'Privat bleiben', 'feat.4.d': 'Fotos verlassen nie dein Gerät. Gespeicherte Ergebnisse werden mit deiner Passphrase verschlüsselt, wir können sie nicht lesen.',
     'trial.left': 'Kostenlose Analysen in deiner Testphase: {n}', 'trial.over': 'Deine kostenlose Testphase ist beendet',
     'paywall.title': 'Deine kostenlose Testphase ist beendet', 'paywall.text': 'Du hast deine kostenlosen Analysen verbraucht. Ein Lizenzschlüssel schaltet unbegrenzte Analysen frei. Alles läuft weiter auf deinem Gerät und deine Fotos werden nie hochgeladen.',
     'paywall.buy': 'Lizenz erwerben', 'paywall.have': 'Schon einen Schlüssel?', 'paywall.ph': 'Lizenzschlüssel einfügen', 'paywall.activate': 'Aktivieren', 'paywall.close': 'Schließen',
     'license.ok': 'Lizenz aktiviert.', 'err.license_invalid': 'Dieser Lizenzschlüssel ist ungültig.', 'err.license_expired': 'Dieser Lizenzschlüssel ist abgelaufen.',
     'err.trial_over': 'Deine kostenlose Testphase ist beendet. Schalte mit einem Lizenzschlüssel weiter frei.', 'skip': 'Zum Inhalt springen',
-    'body.loading': 'Das 3D-Modell wird geladen…',
     'overview.overall': 'Gesamtbild der gemessenen Proportionen. Die Tabs oben zeigen die Details zu jedem Bereich.',
     'footer.medical': 'Nur zur Information und Bildung. Keine medizinische Beratung und kein Maß für Attraktivität oder Gesundheit. Ein unabhängiges Projekt.',
     'tab.ascend': 'So steigst du auf',
@@ -296,76 +266,6 @@ const METRICS_DE = {
   sjaw: ['Kieferwinkel (sichtbare Seite)', 'Winkel an der Kieferecke auf der der Kamera zugewandten Seite. Nur ungefähr: Er wird aus Konturpunkten abgelesen.'],
 };
 
-// Body part names. Keys are the English names with the side replaced by SIDE.
-const PARTS_DE = {
-  'Torso': 'Rumpf', 'Neck': 'Hals', 'Shorts': 'Shorts',
-  'Head': 'Kopf', 'Arm (SIDE)': 'Arm (SIDE)',
-  'Hand (SIDE)': 'Hand (SIDE)', 'Leg (SIDE)': 'Bein (SIDE)',
-  'Foot (SIDE)': 'Fuß (SIDE)', 'Pectoralis major (SIDE)': 'Großer Brustmuskel (SIDE)',
-  'Deltoid (SIDE)': 'Deltamuskel (SIDE)', 'Biceps (SIDE)': 'Bizeps (SIDE)',
-  'Triceps (SIDE)': 'Trizeps (SIDE)', 'Forearm flexors (SIDE)': 'Unterarmbeuger (SIDE)',
-  'Forearm extensors (SIDE)': 'Unterarmstrecker (SIDE)', 'Rectus abdominis (SIDE)': 'Gerader Bauchmuskel (SIDE)',
-  'External oblique (SIDE)': 'Äußerer schräger Bauchmuskel (SIDE)', 'Serratus anterior (SIDE)': 'Vorderer Sägemuskel (SIDE)',
-  'Latissimus dorsi (SIDE)': 'Breiter Rückenmuskel (SIDE)', 'Trapezius (SIDE)': 'Trapezmuskel (SIDE)',
-  'Erector spinae (SIDE)': 'Rückenstrecker (SIDE)', 'Sternocleidomastoid (SIDE)': 'Kopfwender (SIDE)',
-  'Masseter (SIDE)': 'Kaumuskel (SIDE)', 'Gluteus maximus (SIDE)': 'Großer Gesäßmuskel (SIDE)',
-  'Rectus femoris (SIDE)': 'Gerader Oberschenkelmuskel (SIDE)', 'Vastus lateralis (SIDE)': 'Äußerer Oberschenkelmuskel (SIDE)',
-  'Vastus medialis (SIDE)': 'Innerer Oberschenkelmuskel (SIDE)', 'Sartorius (SIDE)': 'Schneidermuskel (SIDE)',
-  'Adductors (SIDE)': 'Oberschenkelanzieher (SIDE)', 'Biceps femoris (hamstring, SIDE)': 'Zweiköpfiger Oberschenkelmuskel (SIDE)',
-  'Semitendinosus (hamstring, SIDE)': 'Halbsehnenmuskel (SIDE)', 'Gastrocnemius (calf, SIDE)': 'Zwillingswadenmuskel (Wade, SIDE)',
-  'Soleus (SIDE)': 'Schollenmuskel (SIDE)', 'Tibialis anterior (SIDE)': 'Vorderer Schienbeinmuskel (SIDE)',
-  'Skull': 'Schädel', 'Mandible (jaw)': 'Unterkiefer',
-  'Cervical vertebrae': 'Halswirbel', 'Thoracic vertebrae': 'Brustwirbel',
-  'Lumbar vertebrae': 'Lendenwirbel', 'Sacrum': 'Kreuzbein',
-  'Sternum': 'Brustbein', 'Costal cartilage (SIDE)': 'Rippenknorpel (SIDE)',
-  'Clavicle (SIDE)': 'Schlüsselbein (SIDE)', 'Scapula (SIDE)': 'Schulterblatt (SIDE)',
-  'Humerus (SIDE)': 'Oberarmknochen (SIDE)', 'Ulna (SIDE)': 'Elle (SIDE)',
-  'Radius (SIDE)': 'Speiche (SIDE)', 'Hand bones (SIDE)': 'Handknochen (SIDE)',
-  'Pelvis (hip bone, SIDE)': 'Becken (Hüftknochen, SIDE)', 'Femur (SIDE)': 'Oberschenkelknochen (SIDE)',
-  'Patella (kneecap, SIDE)': 'Kniescheibe (SIDE)', 'Tibia (SIDE)': 'Schienbein (SIDE)',
-  'Fibula (SIDE)': 'Wadenbein (SIDE)', 'Foot bones (SIDE)': 'Fußknochen (SIDE)',
-  'Brain': 'Gehirn', 'Cerebellum': 'Kleinhirn',
-  'Brain stem': 'Hirnstamm', 'Eye (SIDE)': 'Auge (SIDE)',
-  'Thyroid (SIDE)': 'Schilddrüse (SIDE)', 'Thyroid (isthmus)': 'Schilddrüse (Mittelstück)',
-  'Trachea': 'Luftröhre', 'Bronchi': 'Bronchien',
-  'Lung (SIDE)': 'Lunge (SIDE)', 'Heart': 'Herz',
-  'Diaphragm (SIDE)': 'Zwerchfell (SIDE)', 'Liver': 'Leber',
-  'Gallbladder': 'Gallenblase', 'Stomach': 'Magen',
-  'Esophagus': 'Speiseröhre', 'Spleen': 'Milz',
-  'Pancreas': 'Bauchspeicheldrüse', 'Small intestine': 'Dünndarm',
-  'Large intestine (colon)': 'Dickdarm', 'Appendix': 'Blinddarmanhang',
-  'Kidney (SIDE)': 'Niere (SIDE)', 'Adrenal gland (SIDE)': 'Nebenniere (SIDE)',
-  'Ureter (SIDE)': 'Harnleiter (SIDE)', 'Bladder': 'Harnblase',
-  'Spinal cord': 'Rückenmark', 'Cauda equina': 'Pferdeschweif (Cauda equina)',
-  'Intercostal nerves (SIDE)': 'Zwischenrippennerven (SIDE)', 'Lumbar and sacral plexus (SIDE)': 'Lenden- und Kreuzbeingeflecht (SIDE)',
-  'Cervical nerves (SIDE)': 'Halsnerven (SIDE)', 'Sympathetic chain (SIDE)': 'Grenzstrang (SIDE)',
-  'Brachial plexus (SIDE)': 'Armnervengeflecht (SIDE)', 'Median nerve (SIDE)': 'Mittelarmnerv (SIDE)',
-  'Ulnar nerve (SIDE)': 'Ellennerv (SIDE)', 'Radial nerve (SIDE)': 'Speichennerv (SIDE)',
-  'Hand nerves (SIDE)': 'Handnerven (SIDE)', 'Sciatic nerve (SIDE)': 'Ischiasnerv (SIDE)',
-  'Tibial nerve (SIDE)': 'Schienbeinnerv (SIDE)', 'Common peroneal nerve (SIDE)': 'Gemeinsamer Wadenbeinnerv (SIDE)',
-  'Femoral nerve (SIDE)': 'Oberschenkelnerv (SIDE)', 'Foot nerves (SIDE)': 'Fußnerven (SIDE)',
-  'Vagus nerve (SIDE)': 'Vagusnerv (SIDE)', 'Optic nerve (SIDE)': 'Sehnerv (SIDE)',
-  'Trigeminal nerve (SIDE)': 'Trigeminusnerv (SIDE)', 'Facial nerve (SIDE)': 'Gesichtsnerv (SIDE)',
-  'Aorta': 'Hauptschlagader (Aorta)', 'Superior vena cava': 'Obere Hohlvene',
-  'Inferior vena cava': 'Untere Hohlvene', 'Pulmonary artery': 'Lungenschlagader',
-  'Pulmonary artery (SIDE)': 'Lungenschlagader (SIDE)', 'Pulmonary vein (SIDE)': 'Lungenvene (SIDE)',
-  'Carotid artery (SIDE)': 'Halsschlagader (SIDE)', 'Jugular vein (SIDE)': 'Halsvene (SIDE)',
-  'Subclavian artery (SIDE)': 'Schlüsselbeinarterie (SIDE)', 'Brachial artery (SIDE)': 'Oberarmarterie (SIDE)',
-  'Radial artery (SIDE)': 'Speichenarterie (SIDE)', 'Ulnar artery (SIDE)': 'Ellenarterie (SIDE)',
-  'Brachial vein (SIDE)': 'Oberarmvene (SIDE)', 'Common iliac artery (SIDE)': 'Gemeinsame Beckenarterie (SIDE)',
-  'Common iliac vein (SIDE)': 'Gemeinsame Beckenvene (SIDE)', 'Femoral artery (SIDE)': 'Oberschenkelarterie (SIDE)',
-  'Femoral vein (SIDE)': 'Oberschenkelvene (SIDE)', 'Tibial artery (SIDE)': 'Schienbeinarterie (SIDE)',
-  'Tibial vein (SIDE)': 'Schienbeinvene (SIDE)', 'Renal artery (SIDE)': 'Nierenarterie (SIDE)',
-  'Renal vein (SIDE)': 'Nierenvene (SIDE)', 'Mesenteric arteries': 'Darmarterien',
-  'Rib 1 (SIDE)': 'Rippe 1 (SIDE)', 'Rib 2 (SIDE)': 'Rippe 2 (SIDE)',
-  'Rib 3 (SIDE)': 'Rippe 3 (SIDE)', 'Rib 4 (SIDE)': 'Rippe 4 (SIDE)',
-  'Rib 5 (SIDE)': 'Rippe 5 (SIDE)', 'Rib 6 (SIDE)': 'Rippe 6 (SIDE)',
-  'Rib 7 (SIDE)': 'Rippe 7 (SIDE)', 'Rib 8 (SIDE)': 'Rippe 8 (SIDE)',
-  'Rib 9 (SIDE)': 'Rippe 9 (SIDE)', 'Rib 10 (SIDE)': 'Rippe 10 (SIDE)',
-  'Rib 11 (SIDE)': 'Rippe 11 (SIDE)', 'Rib 12 (SIDE)': 'Rippe 12 (SIDE)',
-};
-const SIDE_DE = { right: 'rechts', left: 'links' };
-
 const UNIT_KEYS = {
   '°': 'unit.deg', '%': 'unit.pct', '% of face width': 'unit.pct_face_w',
   '% of face height': 'unit.pct_face_h', '% of nose length': 'unit.pct_nose',
@@ -411,15 +311,6 @@ export function formatNumber(value, decimals) {
   return value.toLocaleString(lang, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 }
 
-export function partLabel(name) {
-  if (lang === 'en') return name;
-  const side = /\b(right|left)\)$/.exec(name)?.[1];
-  const key = side ? name.replace(/(right|left)\)$/, 'SIDE)') : name;
-  const text = PARTS_DE[key];
-  if (!text) throw new Error(`Missing de text for body part ${name}`);
-  return side ? text.replace('SIDE', SIDE_DE[side]) : text;
-}
-
 export function errorText(e) {
   if (e instanceof AppError) return t(`err.${e.code}`, e.params);
   return t('err.unexpected', { message: e.message });
@@ -442,4 +333,4 @@ export function setLang(next) {
 }
 
 // For tests: every translation table must cover the same keys, and every measurement must have German text.
-export const _tables = { TEXT, METRICS_DE, PARTS_DE, UNIT_KEYS };
+export const _tables = { TEXT, METRICS_DE, UNIT_KEYS };
