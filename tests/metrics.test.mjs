@@ -89,13 +89,11 @@ assert.equal(frontalAsProfile.warnings.length, 1);
 console.log('metrics tests passed');
 
 // Ranking ladder boundaries.
-assert.equal(TIERS[tierIndex(0)].key, 'sub5');
-assert.equal(TIERS[tierIndex(39)].key, 'sub5');
-assert.equal(TIERS[tierIndex(40)].key, 'ltn');
-assert.equal(TIERS[tierIndex(67)].key, 'mtn');
-assert.equal(TIERS[tierIndex(68)].key, 'htn');
-assert.equal(TIERS[tierIndex(85)].key, 'chadlite');
-assert.equal(TIERS[tierIndex(92)].key, 'chad');
-assert.equal(TIERS[tierIndex(100)].key, 'gigachad');
+const tier = (v) => TIERS[tierIndex(v)].key;
+assert.equal(tier(0), 'sub3'); assert.equal(tier(24), 'sub3'); assert.equal(tier(25), 'sub5'); assert.equal(tier(39), 'sub5');
+assert.equal(tier(40), 'ltn'); assert.equal(tier(67), 'mtn'); assert.equal(tier(68), 'htn'); assert.equal(tier(85), 'chadlite');
+assert.equal(tier(92), 'chad'); assert.equal(tier(93), 'adamlite');
+assert.equal(tier(100), 'adamlite', 'True Adam can never be reached, even with a perfect score');
+assert.equal(TIERS.at(-1).key, 'trueadam');
 assert.equal(overallScore([60, 70, 81]), 70);
 console.log('ranking tests passed');

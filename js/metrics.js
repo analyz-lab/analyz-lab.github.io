@@ -222,8 +222,9 @@ export function analyzeProfile(lms, w, h) {
 // Ranking ladder, loosely modelled on the community "PSL" tiers. The tier only reflects how closely the measured
 // proportions match the reference ranges; it says nothing about attractiveness or worth.
 export const TIERS = [
-  { key: 'sub5', min: 0 }, { key: 'ltn', min: 40 }, { key: 'mtn', min: 55 }, { key: 'htn', min: 68 },
-  { key: 'chadlite', min: 78 }, { key: 'chad', min: 86 }, { key: 'gigachad', min: 93 },
+  { key: 'sub3', min: 0 }, { key: 'sub5', min: 25 }, { key: 'ltn', min: 40 }, { key: 'mtn', min: 55 }, { key: 'htn', min: 68 },
+  { key: 'chadlite', min: 78 }, { key: 'chad', min: 86 }, { key: 'adamlite', min: 93 },
+  { key: 'trueadam', min: Infinity }, // the theoretical perfect face: shown on the ladder but nobody can reach it
 ];
 export function tierIndex(score) {
   let idx = 0;

@@ -283,7 +283,7 @@ function ladderEl(score) {
   const cur = tierIndex(score);
   const row = document.createElement('div');
   row.className = 'ladder-row';
-  TIERS.forEach((tier, i) => row.append(textEl('span', `rung t-${i}${i === cur ? ' on' : ''}${i < cur ? ' passed' : ''}`, t(`tier.${tier.key}`))));
+  TIERS.forEach((tier, i) => row.append(textEl('span', `rung t-${i}${i === cur ? ' on' : ''}${i < cur ? ' passed' : ''}${tier.min === Infinity ? ' locked' : ''}`, t(`tier.${tier.key}`))));
   box.append(textEl('div', 'ladder-title', `${t('tier.title')}: ${t(`tier.${TIERS[cur].key}`)}`), row, textEl('p', 'muted fine', t('tier.note')));
   return box;
 }
