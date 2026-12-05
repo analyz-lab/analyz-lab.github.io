@@ -22,6 +22,7 @@ function enter(el) {
 
 function showMode(mode) {
   switchTo($('face-modes'), 'mode', mode);
+  $('face').classList.toggle('vault-mode', mode === 'vault');
   $('mode-analyze').hidden = mode !== 'analyze';
   $('mode-vault').hidden = mode !== 'vault';
   enter($(mode === 'analyze' ? 'mode-analyze' : 'mode-vault'));

@@ -63,7 +63,8 @@ export function initAnatomy() {
     const xray = mode === 'xray';
     parts.skin.visible = xray || !character; // the realistic view shows the Blender character instead of the procedural skin
     if (character) character.group.visible = !xray;
-    faceBtns.forEach((b) => { b.disabled = xray || !character; });
+    faceBtns.forEach((b) => { b.disabled = !character; });
+    document.getElementById('face-picker').hidden = xray;
     setSkinMaterial(xray ? parts.skinXray : parts.skinReal);
     parts.skin.traverse((m) => { if (m.userData.realOnly) m.visible = !xray; });
     for (const name of LAYERS) {
@@ -96,6 +97,7 @@ export function initAnatomy() {
   loadCharacter().then((c) => {
     character = c; c.group.position.y = -0.9; view.pivot.add(c.group); view.onFrame = (dt) => c.update(dt);
     faceBtns[0].classList.add('active'); apply();
+    document.getElementById('body-loading').hidden = true;
   });
 
   // Hover: show the name of the front-most visible part under the pointer.

@@ -151,7 +151,7 @@
 <section id="anatomy" hidden>
   <p class="privacy" data-i18n="anatomy.privacy"></p>
   <div class="gl-layout">
-    <div id="body-canvas" class="gl-wrap tall"></div>
+    <div class="gl-box"><div id="body-canvas" class="gl-wrap tall"></div><p id="body-loading" class="gl-loading" role="status" data-i18n="body.loading"></p></div>
     <aside class="panel">
       <h2 data-i18n="body.view"></h2>
       <div class="seg" id="body-mode">
@@ -165,11 +165,13 @@
       <label class="chk"><input type="checkbox" data-layer="skeleton" disabled> <span data-i18n="body.skeleton"></span></label>
       <label class="chk"><input type="checkbox" data-layer="nerves" checked disabled> <span data-i18n="body.nerves"></span></label>
       <label class="chk"><input type="checkbox" data-layer="vessels" checked disabled> <span data-i18n="body.vessels"></span></label>
-      <h2 data-i18n="body.face"></h2>
-      <div class="seg" id="char-face">
-        <button data-face="Noah" data-i18n="body.face.noah" disabled></button>
-        <button data-face="Marcus" data-i18n="body.face.marcus" disabled></button>
-        <button data-face="Kenji" data-i18n="body.face.kenji" disabled></button>
+      <div id="face-picker">
+        <h2 data-i18n="body.face"></h2>
+        <div class="seg" id="char-face">
+          <button data-face="Noah" data-i18n="body.face.noah" disabled></button>
+          <button data-face="Marcus" data-i18n="body.face.marcus" disabled></button>
+          <button data-face="Kenji" data-i18n="body.face.kenji" disabled></button>
+        </div>
       </div>
       <h2 data-i18n="body.focus"></h2>
       <div class="seg" id="body-focus">
@@ -198,7 +200,7 @@
   <p class="muted fine" data-i18n="footer.medical"></p>
 </footer>
 
-<dialog id="legal"><div id="legal-body"></div><button id="legal-close" type="button" class="go-small"></button></dialog>
+<dialog id="legal" aria-label="Legal"><div id="legal-body"></div><button id="legal-close" type="button" class="go-small"></button></dialog>
 <dialog id="consent">
   <h2 id="consent-title"></h2>
   <p id="consent-text"></p>

@@ -117,7 +117,7 @@ export function initLegal() {
     document.getElementById('consent-yes').textContent = u.accept;
     document.getElementById('consent-no').textContent = u.gateNo;
   };
-  const show = (kind) => { open = kind; fill(body, kind); if (!dlg.open) dlg.showModal(); };
+  const show = (kind) => { open = kind; fill(body, kind); if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; };
 
   document.addEventListener('click', (e) => { const k = e.target.closest('[data-legal]')?.dataset.legal; if (k) show(k); });
   document.getElementById('legal-close').addEventListener('click', () => dlg.close());
