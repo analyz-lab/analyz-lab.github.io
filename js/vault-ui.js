@@ -47,7 +47,12 @@ export function initVaultUI({ face, showAnalyze, showVault }) {
     show();
   }
 
+  // Locking the vault while the list is still loading simply ends the rendering.
   async function renderList() {
+    try { await buildList(); } catch (e) { if (e.code !== 'locked') throw e; }
+  }
+
+  async function buildList() {
     urls.forEach((u) => URL.revokeObjectURL(u));
     urls = [];
     const items = await Vault.list();

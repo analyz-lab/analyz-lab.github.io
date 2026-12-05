@@ -3,7 +3,7 @@ import * as THREE from '../vendor/three.module.min.js';
 export { THREE };
 
 export class SpinView {
-  constructor(container, { distance = 3.2, fov = 35 } = {}) {
+  constructor(container, { distance = 3.2, fov = 35, minFactor = 0.5 } = {}) {
     this.container = container;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -14,12 +14,13 @@ export class SpinView {
     this.camera = new THREE.PerspectiveCamera(fov, 1, 0.05, 50);
     this.camera.position.set(0, 0, distance);
     this.homeDistance = distance;
-    this.minDistance = distance * 0.5;
+    this.minDistance = distance * minFactor;
     this.maxDistance = distance * 2;
     this.pivot = new THREE.Group();
     this.scene.add(this.pivot);
     this.autoSpin = false;
     this.dragging = false;
+    this.goal = { y: 0, z: distance }; // where the camera is gliding to (smooth zoom and focus)
 
     this.scene.add(new THREE.AmbientLight(0xffffff, 0.75));
     const key = new THREE.DirectionalLight(0xffffff, 1.6);
@@ -47,8 +48,8 @@ export class SpinView {
     el.addEventListener('dblclick', () => { this.autoSpin = !this.autoSpin; this.onSpinChange?.(this.autoSpin); });
     el.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const z = this.camera.position.z * (1 + Math.sign(e.deltaY) * 0.08);
-      this.camera.position.z = Math.max(this.minDistance, Math.min(this.maxDistance, z));
+      const z = this.goal.z * (1 + Math.sign(e.deltaY) * 0.1);
+      this.goal.z = Math.max(this.minDistance, Math.min(this.maxDistance, z));
     }, { passive: false });
 
     new ResizeObserver(() => this.resize()).observe(container);
@@ -65,9 +66,16 @@ export class SpinView {
     this.camera.updateProjectionMatrix();
   }
 
+  // Glide so that the body height `y` (metres) is centred and the camera is `distance` away.
+  focus(y, distance) {
+    this.goal.y = -(y - 0.9);
+    this.goal.z = Math.max(this.minDistance, Math.min(this.maxDistance, distance));
+  }
+
   resetView() {
     this.pivot.rotation.set(0, 0, 0);
-    this.camera.position.z = this.homeDistance;
+    this.goal.y = 0;
+    this.goal.z = this.homeDistance;
     this.autoSpin = false;
     this.onSpinChange?.(false);
   }
@@ -76,6 +84,8 @@ export class SpinView {
     requestAnimationFrame(this.loop);
     if (this.container.offsetParent === null) return; // hidden tab: skip rendering
     if (this.autoSpin && !this.dragging) this.pivot.rotation.y += 0.008;
+    this.camera.position.z += (this.goal.z - this.camera.position.z) * 0.14;
+    this.pivot.position.y += (this.goal.y - this.pivot.position.y) * 0.14;
     this.renderer.render(this.scene, this.camera);
   }
 }

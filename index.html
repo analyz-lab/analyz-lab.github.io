@@ -9,9 +9,10 @@
   <title>Face and Anatomy Lab</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body class="home">
+<div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
 <header>
-  <h1 data-i18n="app.title"></h1>
+  <h1><button id="brand" type="button" data-i18n="app.title"></button></h1>
   <div class="header-right">
     <nav id="sections">
       <button data-section="face" class="active" data-i18n="nav.face"></button>
@@ -24,10 +25,30 @@
   </div>
 </header>
 
-<main>
+<section id="home">
+  <div class="hero">
+    <p class="eyebrow" data-i18n="home.eyebrow"></p>
+    <h2 class="hero-title" data-i18n="home.title"></h2>
+    <p class="hero-sub" data-i18n="home.sub"></p>
+    <button id="go-analyze" class="go" type="button"><span class="go-ring"></span><span class="go-label" data-i18n="home.analyze"></span></button>
+    <button id="go-anatomy" class="link" type="button" data-i18n="home.anatomy"></button>
+    <ul class="chips">
+      <li data-i18n="home.chip1"></li>
+      <li data-i18n="home.chip2"></li>
+      <li data-i18n="home.chip3"></li>
+    </ul>
+  </div>
+</section>
+
+<main id="app" hidden>
 <!-- ============ FACE ============ -->
 <section id="face">
   <p class="privacy" data-i18n="face.privacy"></p>
+  <div class="steps">
+    <div class="step"><span class="dot">1</span><div><b data-i18n="how.1.t"></b><span class="muted fine" data-i18n="how.1.d"></span></div></div>
+    <div class="step"><span class="dot">2</span><div><b data-i18n="how.2.t"></b><span class="muted fine" data-i18n="how.2.d"></span></div></div>
+    <div class="step"><span class="dot">3</span><div><b data-i18n="how.3.t"></b><span class="muted fine" data-i18n="how.3.d"></span></div></div>
+  </div>
   <nav class="subnav" id="face-modes">
     <button data-mode="analyze" class="active" data-i18n="mode.analyze"></button>
     <button data-mode="vault"><span data-i18n="mode.vault"></span> <span id="vault-badge" class="badge"></span></button>
@@ -36,13 +57,17 @@
   <div id="mode-analyze">
     <div class="panel uploads">
       <label class="drop">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="4.2"/><path d="M4.5 21c1.2-4 4-6 7.5-6s6.3 2 7.5 6"/></svg>
         <span class="drop-title" data-i18n="upload.front.title"></span>
         <span class="drop-hint" data-i18n="upload.front.hint"></span>
+        <span class="drop-cta" data-i18n="upload.choose"></span>
         <input type="file" id="file-front" accept="image/jpeg,image/png,image/webp">
       </label>
       <label class="drop">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 21c0-3 1-5 1-8 0-4 1.5-8 6-8 3 0 4 2.5 3.6 4.5L18.5 12l-1.6.8c.2 1.5-.4 2.4-1.4 3V21"/></svg>
         <span class="drop-title" data-i18n="upload.profile.title"></span>
         <span class="drop-hint" data-i18n="upload.profile.hint"></span>
+        <span class="drop-cta" data-i18n="upload.choose"></span>
         <input type="file" id="file-profile" accept="image/jpeg,image/png,image/webp">
       </label>
       <div class="save-row">
@@ -73,6 +98,8 @@
         <div id="mesh-canvas" class="gl-wrap"></div>
         <div class="gl-controls">
           <label><input type="checkbox" id="mesh-photo" checked> <span data-i18n="mesh.photo"></span></label>
+          <label><input type="checkbox" id="mesh-hair" checked> <span data-i18n="mesh.hair"></span></label>
+          <label><input type="checkbox" id="mesh-nerves"> <span data-i18n="mesh.nerves"></span></label>
           <label><input type="checkbox" id="mesh-wire"> <span data-i18n="mesh.wire"></span></label>
           <button id="mesh-reset" data-i18n="view.reset"></button>
           <span class="muted" data-i18n="view.help"></span>
@@ -132,9 +159,18 @@
         <button data-mode="xray" data-i18n="body.xray"></button>
       </div>
       <h2 data-i18n="body.layers"></h2>
-      <label><input type="checkbox" data-layer="muscles" checked disabled> <span data-i18n="body.muscles"></span></label>
-      <label><input type="checkbox" data-layer="organs" checked disabled> <span data-i18n="body.organs"></span></label>
-      <label><input type="checkbox" data-layer="skeleton" disabled> <span data-i18n="body.skeleton"></span></label>
+      <label class="chk"><input type="checkbox" data-layer="muscles" checked disabled> <span data-i18n="body.muscles"></span></label>
+      <label class="chk"><input type="checkbox" id="body-cut" checked disabled> <span data-i18n="body.cut"></span></label>
+      <label class="chk"><input type="checkbox" data-layer="organs" checked disabled> <span data-i18n="body.organs"></span></label>
+      <label class="chk"><input type="checkbox" data-layer="skeleton" disabled> <span data-i18n="body.skeleton"></span></label>
+      <label class="chk"><input type="checkbox" data-layer="nerves" checked disabled> <span data-i18n="body.nerves"></span></label>
+      <label class="chk"><input type="checkbox" data-layer="vessels" checked disabled> <span data-i18n="body.vessels"></span></label>
+      <h2 data-i18n="body.focus"></h2>
+      <div class="seg" id="body-focus">
+        <button data-focus="full" data-i18n="body.focus.full"></button>
+        <button data-focus="torso" data-i18n="body.focus.torso"></button>
+        <button data-focus="head" data-i18n="body.focus.head"></button>
+      </div>
       <button id="body-reset" data-i18n="view.reset"></button>
       <p class="muted" data-i18n="body.help"></p>
       <p id="body-label" class="part-label">&nbsp;</p>
@@ -154,6 +190,7 @@
   </details>
 </footer>
 
+<div id="wipe" aria-hidden="true"></div>
 <script src="vendor/face_mesh.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>

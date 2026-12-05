@@ -124,6 +124,7 @@ export const Vault = {
     const records = await tx('photos', 'readonly', (s) => s.getAll());
     const items = [];
     for (const r of records) {
+      requireUnlocked(); // the vault may have been locked while earlier records were loading
       const m = JSON.parse(dec.decode(await open(r.meta, `meta:${r.id}`)));
       items.push({ id: r.id, ...m });
     }
@@ -134,6 +135,7 @@ export const Vault = {
     requireUnlocked();
     const r = await tx('photos', 'readonly', (s) => s.get(id));
     if (!r) throw new AppError('not_found');
+    requireUnlocked();
     return new Blob([await open(r.img, `img:${id}`)], { type: 'image/jpeg' });
   },
 
