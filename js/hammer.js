@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as textures from './textures.js';
+import { createEtching } from './etch.js';
 
 const TURNS = 2.5;      // full turns over the whole intro
 const EASE = 12;        // per second: higher follows the scroll more tightly
@@ -48,6 +49,11 @@ export function initHammer({ track, host }) {
   wall.receiveShadow = true;
   scene.add(wall);
 
+  // Words cut into the wall as the page scrolls.
+  const etching = createEtching();
+  etching.mesh.position.z = wall.position.z + 0.004;
+  scene.add(etching.mesh);
+
   const key = new THREE.SpotLight(0xffe9cf, 260, 0, 0.75, 0.85, 2);
   key.position.set(-3.6, 4.2, 4.6);
   key.target.position.set(0.2, -0.1, -1.5);
@@ -85,6 +91,11 @@ export function initHammer({ track, host }) {
     const dist = camera.aspect < 0.8 ? 7.4 : 5.6;
     pivot.position.x = camera.aspect > 1.1 ? 0.95 : 0; // wide screens: hammer to the right, text on the left
     camera.position.set(0, 0.2, dist);
+    const wallDist = dist - wall.position.z;
+    const visibleH = 2 * wallDist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const base = etching.mesh.position.z;
+    etching.layout(visibleH * camera.aspect, visibleH, camera.aspect);
+    etching.mesh.position.z = base;
     camera.lookAt(0, 0, 0);
     camera.updateProjectionMatrix();
     draw();
@@ -96,6 +107,8 @@ export function initHammer({ track, host }) {
   }
 
   function draw() {
+    etching.setProgress(Math.min(1, Math.max(0, (current - 0.12) / 0.66)));
+    key.intensity = 260 - 80 * current; // the room dims a little as the words appear
     pivot.rotation.y = current * TURNS * Math.PI * 2;
     pivot.rotation.z = 0.5 - current * 0.9;
     pivot.rotation.x = Math.sin(current * Math.PI) * 0.35;
