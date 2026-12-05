@@ -77,7 +77,7 @@ export function initVaultUI({ face, showAnalyze, showVault }) {
       body.append(title);
       const known = Object.values(it.scores);
       if (known.length) {
-        const ti = tierIndex(overallScore(known));
+        const ti = tierIndex(overallScore(it.scores));
         const chip = document.createElement('span');
         chip.className = `tier t-${ti}`;
         chip.textContent = `${t('tier.title')}: ${t(`tier.${TIERS[ti].key}`)}`;

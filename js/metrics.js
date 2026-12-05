@@ -228,8 +228,8 @@ export function analyzeProfile(lms, w, h) {
 // Ranking ladder, loosely modelled on the community "PSL" tiers. The tier only reflects how closely the measured
 // proportions match the reference ranges; it says nothing about attractiveness or worth.
 export const TIERS = [
-  { key: 'sub3', min: 0 }, { key: 'sub5', min: 25 }, { key: 'ltn', min: 40 }, { key: 'mtn', min: 55 }, { key: 'htn', min: 68 },
-  { key: 'chadlite', min: 78 }, { key: 'chad', min: 86 }, { key: 'adamlite', min: 93 },
+  { key: 'sub3', min: 0 }, { key: 'sub5', min: 30 }, { key: 'ltn', min: 40 }, { key: 'mtn', min: 45 }, { key: 'htn', min: 55 },
+  { key: 'chadlite', min: 70 }, { key: 'chad', min: 75 }, { key: 'adamlite', min: 81 },
   { key: 'trueadam', min: Infinity }, // the theoretical perfect face: shown on the ladder but nobody can reach it
 ];
 export function tierIndex(score) {
@@ -237,6 +237,26 @@ export function tierIndex(score) {
   TIERS.forEach((tier, i) => { if (score >= tier.min) idx = i; });
   return idx;
 }
-// The overall score is the mean of the aspects, raised to a power so that the top of the ladder is hard to reach:
-// a mean of 80 gives 71, a mean of 90 gives 85, and only a near-perfect mean of 97 gives 95.
-export const overallScore = (scores) => Math.round(100 * Math.pow(scores.reduce((a, b) => a + b, 0) / scores.length / 100, 1.5));
+
+// The overall score is the mean of the aspects raised to a power, so the top of the ladder is hard to reach:
+// a mean of 75 gives 49, a mean of 90 gives 77, and only a mean of 95 or more reaches the Adamlite range.
+const OVERALL_POWER = 2.5;
+// A weak jaw or eye area holds the whole result back: the weaker the area, the lower the highest score that is possible.
+// "below" is the aspect score, "cap" the highest overall score allowed.
+const GATED_ASPECTS = ['jaw', 'eyes'];
+const GATES = [{ below: 40, cap: 54 }, { below: 55, cap: 69 }, { below: 70, cap: 74 }, { below: 80, cap: 80 }];
+const capOf = (score) => GATES.find((g) => score < g.below)?.cap ?? Infinity;
+
+// `scores` maps aspect name to aspect score. Returns the final score and the aspect that capped it, if any.
+export function overall(scores) {
+  const values = Object.values(scores);
+  const raw = Math.round(100 * Math.pow(values.reduce((a, b) => a + b, 0) / values.length / 100, OVERALL_POWER));
+  let score = raw, limitedBy = null;
+  for (const key of GATED_ASPECTS) {
+    if (scores[key] === undefined) continue;
+    const cap = capOf(scores[key]);
+    if (cap < score) { score = cap; limitedBy = key; }
+  }
+  return { score, limitedBy };
+}
+export const overallScore = (scores) => overall(scores).score;

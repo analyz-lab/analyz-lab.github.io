@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { analyzeFront, analyzeProfile, scoreRange, tierIndex, TIERS, overallScore } from '../js/metrics.js';
+import { analyzeFront, analyzeProfile, scoreRange, tierIndex, TIERS, overallScore, overall } from '../js/metrics.js';
 
 const S = 1000; // image is 1000x1000 px
 // Image-left half of a symmetric face (px, midline x=500). Right half is mirrored.
@@ -91,15 +91,27 @@ assert.equal(frontalAsProfile.warnings.length, 1);
 
 console.log('metrics tests passed');
 
-// Ranking ladder boundaries.
+// Ranking ladder boundaries (0-100 here is the 0-10 scale times ten).
 const tier = (v) => TIERS[tierIndex(v)].key;
-assert.equal(tier(0), 'sub3'); assert.equal(tier(24), 'sub3'); assert.equal(tier(25), 'sub5'); assert.equal(tier(39), 'sub5');
-assert.equal(tier(40), 'ltn'); assert.equal(tier(67), 'mtn'); assert.equal(tier(68), 'htn'); assert.equal(tier(85), 'chadlite');
-assert.equal(tier(92), 'chad'); assert.equal(tier(93), 'adamlite');
+assert.equal(tier(0), 'sub3'); assert.equal(tier(29), 'sub3'); assert.equal(tier(30), 'sub5'); assert.equal(tier(39), 'sub5');
+assert.equal(tier(40), 'ltn'); assert.equal(tier(44), 'ltn'); assert.equal(tier(45), 'mtn'); assert.equal(tier(54), 'mtn');
+assert.equal(tier(55), 'htn'); assert.equal(tier(69), 'htn'); assert.equal(tier(70), 'chadlite'); assert.equal(tier(74), 'chadlite');
+assert.equal(tier(75), 'chad'); assert.equal(tier(80), 'chad'); assert.equal(tier(81), 'adamlite'); assert.equal(tier(90), 'adamlite');
 assert.equal(tier(100), 'adamlite', 'True Adam can never be reached, even with a perfect score');
 assert.equal(TIERS.at(-1).key, 'trueadam');
-assert.equal(overallScore([60, 70, 81]), 59);
-assert.equal(overallScore([80, 80, 80]), 72);
-assert.equal(overallScore([90, 90, 90]), 85);
-assert.equal(overallScore([100, 100]), 100);
+
+// Overall score: harsh power curve.
+const flat = (v) => ({ symmetry: v, proportions: v, eyes: v, brows: v, nose: v, mouth: v, jaw: v, profile: v });
+assert.equal(overallScore(flat(75)), 49);
+assert.equal(overallScore(flat(90)), 77);
+assert.equal(overallScore(flat(100)), 100);
+// A weak jaw or eye area caps the result; other weak areas do not.
+assert.equal(overallScore({ ...flat(95), jaw: 30 }), 54, 'a ruined jaw keeps the result at MTN');
+assert.equal(overallScore({ ...flat(95), eyes: 50 }), 69, 'weak eyes keep the result below Chadlite');
+assert.equal(overallScore({ ...flat(95), jaw: 65 }), 74, 'a mediocre jaw keeps the result below Chad');
+assert.equal(overallScore({ ...flat(98), jaw: 75 }), 80, 'a decent jaw still blocks Adamlite');
+assert.equal(overallScore({ ...flat(95), nose: 20 }), overallScore({ ...flat(95), nose: 20 }));
+assert.ok(overallScore({ ...flat(95), nose: 20 }) > 54, 'a weak nose is not a gate');
+assert.equal(overall({ ...flat(95), jaw: 30 }).limitedBy, 'jaw');
+assert.equal(overall(flat(60)).limitedBy, null);
 console.log('ranking tests passed');

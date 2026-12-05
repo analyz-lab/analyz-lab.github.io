@@ -1,5 +1,6 @@
 // Face analyzer screen: load photos, detect landmarks, show per-area measurements and the 3D face.
-import { analyzeFront, analyzeProfile, TIERS, tierIndex, overallScore } from './metrics.js';
+import { analyzeFront, analyzeProfile, TIERS, tierIndex, overall as overall_ } from './metrics.js';
+import { TIPS, GENERAL_TIPS } from './tips.js';
 import { createOverlay } from './overlay.js';
 import { AppError } from './errors.js';
 import { countUp } from './polish.js';
@@ -137,7 +138,7 @@ export function initFace({ onSave, paywall }) {
   }
 
   function renderAspect() {
-    const kind = tab === 'profile' ? 'profile' : tab === 'overview' ? (state.front ? 'front' : 'profile') : 'front';
+    const kind = tab === 'profile' ? 'profile' : (tab === 'overview' || tab === 'ascend') ? (state.front ? 'front' : 'profile') : 'front';
     const s = state[kind];
     ui.info.replaceChildren();
     if (!s) {
@@ -148,12 +149,18 @@ export function initFace({ onSave, paywall }) {
     if (tab === 'overview') {
       for (const w of [state.front?.result.warnings, state.profile?.result.warnings].flat().filter(Boolean)) ui.info.append(textEl('div', 'warn-box', warningText(w)));
       const all = Object.entries({ ...state.front?.result.aspects, ...state.profile?.result.aspects });
-      const overall = overallScore(all.map(([, a]) => a.score));
+      const { score: overall, limitedBy } = overall_(Object.fromEntries(all.map(([k, a]) => [k, a.score])));
       const hero = document.createElement('div');
       hero.className = 'overall';
       hero.append(ringEl(overall), textEl('div', 'overall-text', t('overview.overall')));
       ui.info.append(hero, ladderEl(overall));
+      if (limitedBy) ui.info.append(textEl('div', 'warn-box', t('cap.note', { area: t(`a.${limitedBy}`) })));
       ui.info.append(textEl('p', 'muted fine', t('overview.hint')));
+      showOverlay(kind, 'overview');
+      return;
+    }
+    if (tab === 'ascend') {
+      renderAscend();
       showOverlay(kind, 'overview');
       return;
     }
@@ -178,6 +185,34 @@ export function initFace({ onSave, paywall }) {
       ui.info.append(card);
     }
     showOverlay(kind, tab);
+  }
+
+  // Tips: weakest areas first, then the general ones that help every face.
+  function renderAscend() {
+    ui.info.append(textEl('p', 'muted', t('ascend.intro')), textEl('div', 'warn-box', t('ascend.adult')));
+    const all = Object.entries({ ...state.front?.result.aspects, ...state.profile?.result.aspects }).sort((a, b) => a[1].score - b[1].score);
+    for (const [key, aspect] of all) {
+      const card = document.createElement('div');
+      card.className = 'tip-card';
+      const head = document.createElement('div');
+      head.className = 'tip-head';
+      head.append(textEl('span', `num ${band(aspect.score)}`, String(aspect.score)), textEl('strong', '', t(`a.${key}`)));
+      card.append(head);
+      if (aspect.score >= 90) card.append(textEl('p', 'muted', t('ascend.strong')));
+      else {
+        const list = document.createElement('ul');
+        for (const id of TIPS[key]) list.append(textEl('li', '', t(id)));
+        card.append(list);
+      }
+      ui.info.append(card);
+    }
+    const gen = document.createElement('div');
+    gen.className = 'tip-card';
+    const list = document.createElement('ul');
+    for (const id of GENERAL_TIPS) list.append(textEl('li', '', t(id)));
+    gen.append(textEl('div', 'tip-head', ''), list);
+    gen.firstChild.append(textEl('strong', '', t('ascend.general')));
+    ui.info.append(gen);
   }
 
   function showOverlay(kind, area) {
