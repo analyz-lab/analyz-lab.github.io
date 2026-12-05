@@ -314,3 +314,4 @@ dialog#legal button#legal-close { position: sticky; bottom: 0; }
 .gl-loading { position: absolute; left: 0; right: 0; bottom: 18px; margin: 0; text-align: center; color: var(--muted); font-size: 13px; pointer-events: none; animation: breathe 1.6s ease-in-out infinite; }
 @keyframes breathe { 50% { opacity: .45; } }
 dialog#legal button#legal-close { box-shadow: 0 0 0 10px #131a2e; }
+.ladder details { margin-top: 10px; } .ladder summary { cursor: pointer; } .ladder summary:hover { color: var(--text); }

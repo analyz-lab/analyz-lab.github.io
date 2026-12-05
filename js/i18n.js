@@ -85,7 +85,7 @@ const TEXT = {
     'body.help': 'Drag to spin. Double-click to start or stop auto-spin. Scroll to zoom. Hover a part to see its name.',
     
     
-    'tier.title': 'Ranking', 'tier.sub3': 'Sub 3', 'tier.sub5': 'Sub 5', 'tier.ltn': 'LTN', 'tier.mtn': 'MTN', 'tier.htn': 'HTN', 'tier.chadlite': 'Chadlite', 'tier.chad': 'Chad', 'tier.adamlite': 'Adamlite', 'tier.trueadam': 'True Adam',
+    'tier.about': 'About this ranking', 'tier.title': 'Ranking', 'tier.sub3': 'Sub 3', 'tier.sub5': 'Sub 5', 'tier.ltn': 'LTN', 'tier.mtn': 'MTN', 'tier.htn': 'HTN', 'tier.chadlite': 'Chadlite', 'tier.chad': 'Chad', 'tier.adamlite': 'Adamlite', 'tier.trueadam': 'True Adam',
     'tier.note': 'The ranking ladder is a community slang scale (Sub 3, Sub 5, LTN, MTN, HTN, Chadlite, Chad, Adamlite, True Adam). True Adam is a theoretical perfect face that no one can reach, so it stays locked. Here it only shows how closely your measured proportions match the reference ranges. It is not a measure of attractiveness, health or worth, and the claim that looks decide a life is not supported by science.',
     'phase.step': 'Step {i} of {n}', 'phase.scan': 'Finding the face points', 'phase.outline': 'Tracing the outlines ({i}/{n})', 'phase.measure': 'Measuring: {name}', 'phase.score': 'Scoring the measurements',
     'feat.1.t': 'Measure', 'feat.1.d': 'Landmarks are placed on your photo and every proportion is compared with a reference range.',
@@ -180,7 +180,7 @@ const TEXT = {
     'body.help': 'Ziehen zum Drehen. Doppelklick startet oder stoppt die Auto-Drehung. Scrollen zum Zoomen. Fahre über ein Teil, um seinen Namen zu sehen.',
     
     
-    'tier.title': 'Rang', 'tier.sub3': 'Sub 3', 'tier.sub5': 'Sub 5', 'tier.ltn': 'LTN', 'tier.mtn': 'MTN', 'tier.htn': 'HTN', 'tier.chadlite': 'Chadlite', 'tier.chad': 'Chad', 'tier.adamlite': 'Adamlite', 'tier.trueadam': 'True Adam',
+    'tier.about': 'Über diesen Rang', 'tier.title': 'Rang', 'tier.sub3': 'Sub 3', 'tier.sub5': 'Sub 5', 'tier.ltn': 'LTN', 'tier.mtn': 'MTN', 'tier.htn': 'HTN', 'tier.chadlite': 'Chadlite', 'tier.chad': 'Chad', 'tier.adamlite': 'Adamlite', 'tier.trueadam': 'True Adam',
     'tier.note': 'Die Rangleiter ist eine Slang-Skala aus dem Netz (Sub 3, Sub 5, LTN, MTN, HTN, Chadlite, Chad, Adamlite, True Adam). True Adam ist ein theoretisch perfektes Gesicht, das niemand erreichen kann, deshalb bleibt es gesperrt. Hier zeigt sie nur, wie nah deine gemessenen Proportionen an den Referenzbereichen liegen. Sie sagt nichts über Attraktivität, Gesundheit oder Wert aus, und die Behauptung, das Aussehen entscheide über ein Leben, ist wissenschaftlich nicht belegt.',
     'phase.step': 'Schritt {i} von {n}', 'phase.scan': 'Gesichtspunkte werden gefunden', 'phase.outline': 'Umrisse werden nachgezeichnet ({i}/{n})', 'phase.measure': 'Messung: {name}', 'phase.score': 'Messwerte werden bewertet',
     'feat.1.t': 'Messen', 'feat.1.d': 'Auf deinem Foto werden Gesichtspunkte gesetzt und jede Proportion wird mit einem Referenzbereich verglichen.',

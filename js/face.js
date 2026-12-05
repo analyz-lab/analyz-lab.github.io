@@ -131,7 +131,8 @@ export function initFace({ onSave, paywall }) {
   }
 
   function render() {
-    for (const b of ui.tabs.querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === tab);
+    ui.tabs.setAttribute('role', 'tablist');
+    for (const b of ui.tabs.querySelectorAll('button')) { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === tab)); }
     renderAspect();
   }
 
@@ -238,7 +239,10 @@ function ladderEl(score) {
   const row = document.createElement('div');
   row.className = 'ladder-row';
   TIERS.forEach((tier, i) => row.append(textEl('span', `rung t-${i}${i === cur ? ' on' : ''}${i < cur ? ' passed' : ''}${tier.min === Infinity ? ' locked' : ''}`, t(`tier.${tier.key}`))));
-  box.append(textEl('div', 'ladder-title', `${t('tier.title')}: ${t(`tier.${TIERS[cur].key}`)}`), row, textEl('p', 'muted fine', t('tier.note')));
+  const more = document.createElement('details');
+  more.className = 'muted fine';
+  more.append(textEl('summary', '', t('tier.about')), textEl('p', '', t('tier.note')));
+  box.append(textEl('div', 'ladder-title', `${t('tier.title')}: ${t(`tier.${TIERS[cur].key}`)}`), row, more);
   return box;
 }
 
