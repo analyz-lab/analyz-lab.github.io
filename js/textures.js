@@ -1,4 +1,4 @@
-// Procedural textures drawn on canvases: drywall, wood grain and brushed steel. Nothing is loaded from the network.
+// Procedural textures drawn on canvases: drywall, rubber grip and brushed steel. Nothing is loaded from the network.
 import * as THREE from '../vendor/three.module.min.js';
 
 function rng(seed) { // small deterministic generator, so the wall looks the same on every visit
@@ -113,21 +113,22 @@ export function drywall() {
   return { map: texture(map, true), bumpMap: texture(bump, false) };
 }
 
-// Hickory handle: long dark and light streaks with the odd knot line. The grain runs along the handle (v direction).
-export function wood() {
-  const w = 512, h = 512, c = canvas(w, h), ctx = c.getContext('2d', { willReadFrequently: true }), rand = rng(5);
-  for (let x = 0; x < w; x++) {
-    const t = 0.5 + 0.5 * Math.sin(x * 0.21 + Math.sin(x * 0.05) * 3) * Math.sin(x * 0.07 + 1.3);
-    const r = 150 + t * 52 + rand() * 12, g = 104 + t * 38 + rand() * 9, b = 58 + t * 24 + rand() * 6;
-    ctx.fillStyle = `rgb(${r | 0},${g | 0},${b | 0})`; ctx.fillRect(x, 0, 1, h);
+// Rubber grip: rows of round perforations. `bumpMap` sinks the holes, `map` darkens them.
+export function grip() {
+  const w = 512, h = 1024, rand = rng(21);
+  const map = canvas(w, h), bump = canvas(w, h);
+  const m = map.getContext('2d', { willReadFrequently: true }), b = bump.getContext('2d', { willReadFrequently: true });
+  m.fillStyle = '#26282c'; m.fillRect(0, 0, w, h);
+  b.fillStyle = '#9a9a9a'; b.fillRect(0, 0, w, h);
+  const cols = 11, rows = 22;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const x = (c + (r % 2) * 0.5 + 0.5) * (w / cols), y = (r + 0.5) * (h / rows) * 0.94 + h * 0.03;
+    const size = 7 + 4 * Math.sin(r / rows * Math.PI); // holes are largest in the middle of the grip
+    m.fillStyle = '#070809'; m.beginPath(); m.ellipse(x, y, size, size * 0.8, 0, 0, 6.3); m.fill();
+    b.fillStyle = '#050505'; b.beginPath(); b.ellipse(x, y, size, size * 0.8, 0, 0, 6.3); b.fill();
   }
-  for (let i = 0; i < 90; i++) {
-    const x = rand() * w, y = rand() * h, len = 60 + rand() * 260;
-    ctx.strokeStyle = `rgba(70,42,20,${0.1 + rand() * 0.18})`; ctx.lineWidth = 0.5 + rand() * 1.4;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.bezierCurveTo(x + (rand() - 0.5) * 10, y + len * 0.3, x + (rand() - 0.5) * 10, y + len * 0.7, x + (rand() - 0.5) * 6, y + len); ctx.stroke();
-  }
-  grain(ctx, w, h, 8, rand);
-  return texture(c, true);
+  grain(m, w, h, 10, rand); grain(b, w, h, 14, rand);
+  return { map: texture(map, true), bumpMap: texture(bump, false) };
 }
 
 // Machined steel: fine rings (the marks of a lathe) as a roughness variation.

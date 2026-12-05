@@ -7,64 +7,66 @@ const EASE = 12;        // per second: higher follows the scroll more tightly
 
 const lathe = (pts, seg = 72) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 
-// A claw hammer: turned steel head, hickory handle with a ribbed rubber grip. Units are metres-ish; the handle runs along Y.
+// A tubular-steel claw hammer: forged head (round face, octagonal neck, split claw), chrome tube, perforated rubber grip.
 function buildHammer() {
   const steelMap = textures.steel();
   steelMap.repeat.set(1, 3);
-  const steel = new THREE.MeshPhysicalMaterial({ color: 0xa9b0b8, metalness: 1, roughness: 0.55, roughnessMap: steelMap, envMapIntensity: 1.2 });
-  const polished = new THREE.MeshPhysicalMaterial({ color: 0xc4cad1, metalness: 1, roughness: 0.22 });
-  const woodMap = textures.wood();
-  woodMap.repeat.set(1, 2);
-  const wood = new THREE.MeshPhysicalMaterial({ map: woodMap, roughness: 0.5, clearcoat: 0.5, clearcoatRoughness: 0.35 });
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x1b1d20, roughness: 0.85, metalness: 0 });
+  const forged = new THREE.MeshPhysicalMaterial({ color: 0x8b9094, metalness: 1, roughness: 0.5, roughnessMap: steelMap, envMapIntensity: 1.1 });
+  const faceted = forged.clone(); faceted.flatShading = true;
+  const polished = new THREE.MeshPhysicalMaterial({ color: 0xc4cad1, metalness: 1, roughness: 0.25 });
+  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xf2f5f8, metalness: 1, roughness: 0.07, envMapIntensity: 1.4 });
+  const dots = textures.grip();
+  const rubber = new THREE.MeshStandardMaterial({ map: dots.map, bumpMap: dots.bumpMap, bumpScale: 3, color: 0xffffff, roughness: 0.55, metalness: 0 });
 
   const g = new THREE.Group();
-  const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
+  const add = (geo, mat, parent = g) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
 
-  // Handle, slightly oval, flaring a little at the bottom.
-  const handle = [];
-  for (let y = -1.05; y <= 0.62; y += 0.03) handle.push([0.033 + (y + 1.05) * 0.0075 + 0.016 * Math.exp(-(y + 1.05) / 0.06), y]);
-  handle.unshift([0.001, -1.056]);
-  const handleGeo = lathe(handle); handleGeo.scale(1, 1, 0.78); handleGeo.computeVertexNormals();
-  add(handleGeo, wood);
-  // Rubber grip with fine ribs.
-  const grip = [];
-  for (let y = -1.045; y <= -0.52; y += 0.012) grip.push([0.0415 + (y + 1.05) * 0.0075 + 0.0045 * Math.max(0, Math.sin((y + 1.05) * 125)) + 0.012 * Math.exp(-(y + 1.05) / 0.05), y]);
-  grip.push([0.04, -0.515]);
-  const gripGeo = lathe(grip); gripGeo.scale(1, 1, 0.78); gripGeo.computeVertexNormals();
+  // Chrome tube and the rubber grip over its lower part.
+  const tube = add(new THREE.CylinderGeometry(0.038, 0.038, 0.62, 40), chrome); tube.position.y = 0.24;
+  for (const y of [0.545, 0.525]) { const ring = add(new THREE.CylinderGeometry(0.056, 0.056, 0.016, 40), chrome); ring.position.y = y; }
+  const profile = [];
+  const top = -0.06, len = 0.66;
+  profile.push([0.0005, top + 0.004]);
+  for (let i = 0; i <= 40; i++) {
+    const t = i / 40, y = top - t * len;
+    const swell = 0.056 + 0.02 * Math.pow(t, 0.7) - 0.005 * Math.pow(t, 6);
+    const lip = i < 3 ? 0.014 * (i / 3) - 0.014 : 0; // rounded top edge
+    profile.push([swell + lip, y]);
+  }
+  for (let i = 1; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; profile.push([0.0715 * Math.cos(a), top - len - 0.02 * Math.sin(a)]); } // rounded end cap
+  const gripGeo = lathe(profile); gripGeo.scale(1, 1, 0.86); gripGeo.computeVertexNormals();
   add(gripGeo, rubber);
 
-  // Head: turned body with a chamfered, slightly domed striking face (axis along +X).
-  const body = [
-    [0.001, -0.115], [0.108, -0.115], [0.118, -0.108], [0.14, -0.07], [0.152, -0.01], [0.153, 0.1], [0.151, 0.19], [0.152, 0.2],
-    [0.17, 0.215], [0.172, 0.222], [0.172, 0.3], [0.17, 0.318], [0.15, 0.336], [0.148, 0.337], [0.08, 0.342], [0.001, 0.344],
-  ];
-  const head = lathe(body, 96); head.rotateZ(-Math.PI / 2);
-  const headMesh = add(head, steel);
-  headMesh.position.y = 0.72;
-  // Polished face.
-  const faceRing = new THREE.Mesh(new THREE.CylinderGeometry(0.149, 0.149, 0.003, 64), polished);
-  faceRing.rotation.z = -Math.PI / 2; faceRing.position.set(0.343, 0.72, 0); faceRing.castShadow = true; g.add(faceRing);
+  // Head (axis along X, centre at y = 0.72).
+  const head = new THREE.Group(); head.position.y = 0.72; g.add(head);
+  const mass = lathe([[0.001, -0.14], [0.1, -0.14], [0.14, -0.12], [0.172, -0.06], [0.182, 0.02], [0.176, 0.1], [0.168, 0.12], [0.001, 0.12]], 64);
+  mass.rotateZ(-Math.PI / 2); add(mass, forged, head);
+  const neck = new THREE.CylinderGeometry(0.152, 0.176, 0.13, 8, 1); neck.rotateY(Math.PI / 8); neck.rotateZ(-Math.PI / 2);
+  add(neck, faceted, head).position.x = 0.17;
+  const faceGeo = lathe([[0.001, 0.226], [0.124, 0.226], [0.14, 0.24], [0.15, 0.265], [0.152, 0.3], [0.146, 0.322], [0.124, 0.338], [0.07, 0.344], [0.001, 0.346]], 80);
+  faceGeo.rotateZ(-Math.PI / 2); add(faceGeo, forged, head);
+  const faceRing = add(new THREE.CylinderGeometry(0.118, 0.118, 0.004, 64), polished, head);
+  faceRing.rotation.z = -Math.PI / 2; faceRing.position.x = 0.345;
 
-  // Claw: curved, tapering, with a slot between the two prongs.
+  // Claw: two curved, tapering prongs with a slot between them; the tips hook toward the handle.
   const sh = new THREE.Shape();
-  sh.moveTo(-0.07, 0.135);
-  sh.quadraticCurveTo(-0.34, 0.12, -0.56, -0.1);
-  sh.lineTo(-0.545, -0.135);
-  sh.quadraticCurveTo(-0.3, -0.01, -0.07, -0.138);
+  sh.moveTo(-0.08, 0.17);
+  sh.quadraticCurveTo(-0.5, 0.17, -0.52, -0.14);
+  sh.lineTo(-0.465, -0.15);
+  sh.quadraticCurveTo(-0.4, 0.06, -0.08, -0.16);
   sh.closePath();
-  const claw = new THREE.ExtrudeGeometry(sh, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3, curveSegments: 40 });
-  claw.translate(0, 0, -0.1);
-  const pos = claw.attributes.position;
-  for (let i = 0; i < pos.count; i++) { // taper the width toward the tips
-    const t = Math.min(1, Math.max(0, (-pos.getX(i) - 0.07) / 0.49));
-    pos.setZ(i, pos.getZ(i) * (1 - 0.45 * t));
+  for (const zc of [-0.062, 0.062]) {
+    const prong = new THREE.ExtrudeGeometry(sh, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 3, curveSegments: 48 });
+    prong.translate(0, 0, -0.045);
+    const pos = prong.attributes.position;
+    for (let i = 0; i < pos.count; i++) { // taper the width toward the tips
+      const t = Math.min(1, Math.max(0, (-pos.getX(i) - 0.08) / 0.44));
+      pos.setZ(i, pos.getZ(i) * (1 - 0.5 * t));
+    }
+    prong.translate(0, 0, zc);
+    prong.computeVertexNormals();
+    add(prong, forged, head);
   }
-  claw.computeVertexNormals();
-  const clawMesh = add(claw, steel); clawMesh.position.y = 0.72;
-  // Retaining wedge where the handle meets the head.
-  const wedge = add(new THREE.BoxGeometry(0.012, 0.012, 0.09), polished);
-  wedge.position.set(0, 0.84, 0);
   return g;
 }
 
@@ -126,7 +128,8 @@ export function initHammer({ track, host }) {
   const pivot = new THREE.Group();
   pivot.add(hammer);
   scene.add(pivot);
-  hammer.position.y = -0.2; // centre the model's mass on the pivot
+  hammer.scale.setScalar(1.3);
+  hammer.position.y = -0.1; // centre the model's mass on the pivot
 
   let target = 0, current = 0, running = false, last = 0;
 
