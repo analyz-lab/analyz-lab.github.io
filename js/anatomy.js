@@ -4,13 +4,14 @@
 import { THREE, SpinView } from './viewer.js';
 import { partLabel } from './i18n.js';
 import { buildSkin } from './body-frame.js';
+import { skinMaterial, addSkinGrain } from './body-sculpt.js';
 import { buildSkeleton } from './body-bones.js';
 import { buildMuscles, fiberTexture } from './body-muscles.js';
 import { buildOrgans } from './body-organs.js';
 import { buildNerves, buildVessels } from './body-nerves.js';
 
 export function buildBody() {
-  const skinReal = new THREE.MeshStandardMaterial({ color: 0xdcae92, roughness: 0.68 });
+  const skinReal = skinMaterial();
   const skinXray = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: `varying vec3 vN; varying vec3 vV;
@@ -43,6 +44,7 @@ export function initAnatomy() {
   const container = document.getElementById('body-canvas');
   const view = new SpinView(container, { distance: 3.3, minFactor: 0.2 });
   const parts = buildBody();
+  addSkinGrain(parts.skinReal);
   parts.muscleMat.map = fiberTexture();
   parts.muscleMat.needsUpdate = true;
   view.pivot.add(parts.body);
@@ -50,11 +52,12 @@ export function initAnatomy() {
   const boxes = Object.fromEntries([...document.querySelectorAll('input[data-layer]')].map((b) => [b.dataset.layer, b]));
   const cutBox = document.getElementById('body-cut');
   let mode = 'real';
-  const setSkinMaterial = (mat) => parts.skin.traverse((m) => { if (m.isMesh) m.material = mat; });
+  const setSkinMaterial = (mat) => parts.skin.traverse((m) => { if (m.isMesh && !m.userData.keepMaterial) m.material = mat; });
 
   function apply() {
     const xray = mode === 'xray';
     setSkinMaterial(xray ? parts.skinXray : parts.skinReal);
+    parts.skin.traverse((m) => { if (m.userData.realOnly) m.visible = !xray; });
     for (const name of LAYERS) {
       boxes[name].disabled = !xray;
       parts[name].visible = xray && boxes[name].checked;

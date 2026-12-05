@@ -105,6 +105,7 @@
           <span class="muted" data-i18n="view.help"></span>
         </div>
         <p class="muted" data-i18n="mesh.note"></p>
+        <p class="scan-note" id="mesh-accuracy"></p>
       </div>
       <p class="muted fine" data-i18n="scores.note"></p>
     </div>
@@ -181,15 +182,24 @@
 
 <footer>
   <p class="muted fine" data-i18n="footer.medical"></p>
-  <details class="muted fine">
-    <summary data-i18n="footer.privacy.title"></summary>
-    <p data-i18n="footer.privacy.p1"></p>
-    <p data-i18n="footer.privacy.p2"></p>
-    <p data-i18n="footer.privacy.p3"></p>
-    <p data-i18n="footer.privacy.p4"></p>
-  </details>
+  <nav class="legal-links">
+    <button type="button" class="link" data-legal="privacy"></button>
+    <button type="button" class="link" data-legal="cookies"></button>
+    <button type="button" class="link" data-legal="terms"></button>
+  </nav>
 </footer>
 
+<dialog id="legal"><div id="legal-body"></div><button id="legal-close" type="button" class="go-small"></button></dialog>
+<dialog id="consent">
+  <h2 id="consent-title"></h2>
+  <p id="consent-text"></p>
+  <p class="legal-row"><span id="consent-links-label"></span>
+    <button type="button" class="link" data-legal="privacy"></button>
+    <button type="button" class="link" data-legal="cookies"></button>
+    <button type="button" class="link" data-legal="terms"></button></p>
+  <p class="muted fine" id="consent-no"></p>
+  <button id="consent-yes" type="button" class="go-small"></button>
+</dialog>
 <div id="wipe" aria-hidden="true"></div>
 <script src="vendor/face_mesh.js"></script>
 <script type="module" src="js/app.js"></script>

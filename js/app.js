@@ -2,6 +2,7 @@ import { initFace } from './face.js';
 import { initVaultUI } from './vault-ui.js';
 import { initAnatomy } from './anatomy.js';
 import { applyStatic, setLang } from './i18n.js';
+import { initLegal } from './legal.js';
 
 const $ = (id) => document.getElementById(id);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -25,6 +26,7 @@ function showMode(mode) {
 }
 
 applyStatic();
+initLegal();
 $('lang').addEventListener('click', (e) => {
   const l = e.target.closest('button')?.dataset.lang;
   if (l) setLang(l);

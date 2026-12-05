@@ -2,6 +2,7 @@
 // Units are metres, y up, the body faces +z, the subject's right side is -x.
 import { THREE } from './viewer.js';
 import { V, curve1d, loft, blob } from './organic.js';
+import { sculptTorso, buildHead } from './body-sculpt.js';
 
 export const SIDES = [['right', -1], ['left', 1]];
 
@@ -42,37 +43,39 @@ export function ribPoints(k, s) {
 }
 
 // ---------- skin ----------
-const torsoRx = curve1d([[0.76, 0.05], [0.8, 0.1], [0.85, 0.148], [0.9, 0.172], [1.0, 0.162], [1.08, 0.147], [1.18, 0.156], [1.28, 0.17], [1.38, 0.176], [1.44, 0.17], [1.47, 0.125], [1.5, 0.082], [1.53, 0.058], [1.56, 0.05]]);
-const torsoRz = curve1d([[0.76, 0.04], [0.8, 0.07], [0.85, 0.096], [0.9, 0.106], [1.0, 0.1], [1.08, 0.092], [1.18, 0.098], [1.28, 0.112], [1.38, 0.108], [1.44, 0.088], [1.49, 0.064], [1.56, 0.056]]);
+const torsoRx = curve1d([[0.76, 0.05], [0.8, 0.1], [0.85, 0.148], [0.9, 0.172], [1.0, 0.162], [1.08, 0.147], [1.18, 0.156], [1.28, 0.178], [1.38, 0.19], [1.44, 0.178], [1.47, 0.13], [1.5, 0.082], [1.53, 0.058], [1.56, 0.05]]);
+const torsoRz = curve1d([[0.76, 0.04], [0.8, 0.07], [0.85, 0.096], [0.9, 0.106], [1.0, 0.1], [1.08, 0.092], [1.18, 0.098], [1.28, 0.122], [1.38, 0.116], [1.44, 0.09], [1.49, 0.064], [1.56, 0.056]]);
 const torsoCz = curve1d([[0.76, -0.01], [0.85, -0.004], [1.2, 0.0], [1.4, 0.004], [1.56, 0.012]]);
 
 // Centre lines and radii of the arm and leg skin, shared with the nerve and vessel paths.
 export const armPath = (s) => [V(0.168 * s, 1.43, 0), V(0.21 * s, 1.3, -0.006), J(s).elbow, V(0.277 * s, 1.0, 0.01), J(s).wrist];
-export const armR = curve1d([[0, 0.052], [0.12, 0.062], [0.4, 0.046], [0.52, 0.04], [0.68, 0.037], [0.85, 0.03], [1, 0.025]]);
+export const armR = curve1d([[0, 0.06], [0.12, 0.076], [0.4, 0.058], [0.52, 0.047], [0.68, 0.04], [0.85, 0.032], [1, 0.026]]);
 export const legPath = (s) => [V(0.092 * s, 0.94, 0), V(0.094 * s, 0.72, 0.012), J(s).knee, V(0.088 * s, 0.3, -0.006), J(s).ankle];
-export const legR = curve1d([[0, 0.087], [0.18, 0.089], [0.46, 0.062], [0.52, 0.054], [0.63, 0.056], [0.8, 0.039], [1, 0.03]]);
+export const legR = curve1d([[0, 0.1], [0.18, 0.108], [0.46, 0.072], [0.52, 0.06], [0.63, 0.068], [0.8, 0.044], [1, 0.032]]);
 
 export function buildSkin(mat) {
   const g = new THREE.Group();
   const y0 = 0.76, y1 = 1.53;
   const pts = [];
   for (let i = 0; i <= 8; i++) { const y = y0 + ((y1 - y0) * i) / 8; pts.push(V(0, y, torsoCz(y))); }
-  put(g, loft(pts, (t) => { const y = y0 + t * (y1 - y0); return { rx: torsoRx(y), ry: torsoRz(y) }; }, { radial: 40, steps: 80, ref: V(1, 0, 0) }), mat, 'Torso');
+  const torsoSection = (t) => { const y = y0 + t * (y1 - y0); return { rx: torsoRx(y), ry: torsoRz(y) }; };
+  const torso = put(g, loft(pts, torsoSection, { radial: 112, steps: 240, ref: V(1, 0, 0) }), mat, 'Torso');
+  sculptTorso(torso.geometry);
 
-  const head = blob((v) => {
-    const down = Math.max(0, -v.y - 0.1);
-    const narrow = 1 - 0.3 * Math.min(1, down / 0.9) ** 1.2;
-    v.set(v.x * 0.077 * narrow, v.y * 0.108, v.z * (0.093 + (v.z > 0 && v.y < -0.45 ? 0.012 : 0)));
-  });
-  put(g, head, mat, 'Head').position.set(0, 1.668, -0.008);
-  put(g, blob((v) => v.set(v.x * 0.014, v.y * 0.03, v.z * 0.022)), mat, 'Head').position.set(0, 1.658, 0.092);
-  for (const [, s] of SIDES) put(g, blob((v) => v.set(v.x * 0.008, v.y * 0.03, v.z * 0.018)), mat, 'Head').position.set(0.078 * s, 1.665, -0.01);
+  // black shorts: a band round the hips and two short legs (shown in the realistic view only)
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x0d0d0f, roughness: 0.85 });
+  const sy0 = 0.79, sy1 = 0.985, spts = [];
+  for (let i = 0; i <= 4; i++) { const y = sy0 + ((sy1 - sy0) * i) / 4; spts.push(V(0, y, torsoCz(y))); }
+  put(g, loft(spts, (t) => { const y = sy0 + t * (sy1 - sy0); return { rx: torsoRx(y) + 0.006, ry: torsoRz(y) + 0.008 }; }, { radial: 56, steps: 30, ref: V(1, 0, 0) }), cloth, 'Shorts', { realOnly: true, keepMaterial: true });
+  for (const [, s] of SIDES) put(g, loft([V(0.092 * s, 0.95, 0), V(0.093 * s, 0.85, 0.008), V(0.094 * s, 0.745, 0.012)], (t) => ({ rx: 0.121 + 0.002 * t, ry: 0.118 + 0.002 * t }), { radial: 28, steps: 16, ref: V(1, 0, 0) }), cloth, 'Shorts', { realOnly: true, keepMaterial: true });
+
+  buildHead(mat, put, g);
 
   for (const [name, s] of SIDES) {
     const j = J(s);
     const arm = armPath(s), ar = armR;
     put(g, loft(arm, (t) => ({ rx: ar(t), ry: ar(t) * 0.93 }), { radial: 24, ref: V(1, 0, 0) }), mat, `Arm (${name})`);
-    put(g, blob((v) => v.set(v.x * 0.066, v.y * 0.062, v.z * 0.06)), mat, `Arm (${name})`).position.set(0.185 * s, 1.41, 0);
+    put(g, blob((v) => v.set(v.x * 0.082, v.y * 0.078, v.z * 0.074)), mat, `Arm (${name})`).position.set(0.185 * s, 1.41, 0);
     const hand = new THREE.Group();
     const palm = [V(0.297 * s, 0.88, 0.028), V(0.303 * s, 0.79, 0.04)];
     put(hand, loft(palm, (t) => ({ rx: 0.0125 - t * 0.002, ry: 0.025 }), { radial: 14, ref: V(1, 0, 0) }), mat, `Hand (${name})`);
@@ -92,6 +95,7 @@ export function buildSkin(mat) {
   }
 
   // neck is part of the torso loft above; give it its own hover name by overlaying a thin cylinder.
-  put(g, loft([V(0, 1.49, 0.01), V(0, 1.6, 0.0)], () => ({ rx: 0.047, ry: 0.05 }), { radial: 20, ref: V(1, 0, 0) }), mat, 'Neck');
+  put(g, loft([V(0, 1.47, 0.01), V(0, 1.6, 0.0)], (t) => ({ rx: 0.054 + 0.018 * (1 - t) ** 3, ry: 0.056 + 0.012 * (1 - t) ** 3 }), { radial: 28, ref: V(1, 0, 0) }), mat, 'Neck');
+  for (const [, s] of SIDES) { const trap = put(g, blob((v) => v.set(v.x * 0.105, v.y * 0.034, v.z * 0.07)), mat, 'Neck'); trap.position.set(0.1 * s, 1.488, -0.012); trap.rotation.z = -0.28 * s; }
   return g;
 }

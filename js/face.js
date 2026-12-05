@@ -92,7 +92,7 @@ const warningText = (w) => t(w.key, w.params);
 export function initFace({ onSave }) {
   const ui = {
     status: $('status'), results: $('results'), tabs: $('face-tabs'), aspectView: $('aspect-view'),
-    meshView: $('mesh-view'), overlay: $('overlay'), info: $('aspect-info'), save: $('save-btn'), saveMsg: $('save-msg'),
+    meshView: $('mesh-view'), overlay: $('overlay'), meshAccuracy: $('mesh-accuracy'), info: $('aspect-info'), save: $('save-btn'), saveMsg: $('save-msg'),
     meshCanvas: $('mesh-canvas'), meshPhoto: $('mesh-photo'), meshWire: $('mesh-wire'), meshHair: $('mesh-hair'), meshNerves: $('mesh-nerves'),
   };
   const state = { front: null, profile: null };
@@ -150,7 +150,13 @@ export function initFace({ onSave }) {
     }
     if (tab === 'overview') {
       for (const w of [state.front?.result.warnings, state.profile?.result.warnings].flat().filter(Boolean)) ui.info.append(textEl('div', 'warn-box', warningText(w)));
-      for (const [key, a] of Object.entries({ ...state.front?.result.aspects, ...state.profile?.result.aspects })) {
+      const all = Object.entries({ ...state.front?.result.aspects, ...state.profile?.result.aspects });
+      const overall = Math.round(all.reduce((sum, [, a]) => sum + a.score, 0) / all.length);
+      const hero = document.createElement('div');
+      hero.className = 'overall';
+      hero.append(ringEl(overall), textEl('div', 'overall-text', t('overview.overall')));
+      ui.info.append(hero);
+      for (const [key, a] of all) {
         const row = document.createElement('div');
         row.className = 'overview-row clickable';
         const head = document.createElement('div');
@@ -179,7 +185,7 @@ export function initFace({ onSave }) {
       const num = textEl('span', `num ${band(m.score) || 'good'}`, String(n + 1));
       mh.append(num, textEl('span', 'metric-label', text.label), textEl('span', 'metric-val', fmt(m)));
       const ref = t('metric.ref', { lo: formatNumber(m.range[0], 2), hi: formatNumber(m.range[1], 2), unit: unitText(m.unit), score: m.score });
-      card.append(mh, textEl('div', 'metric-meta', ref), textEl('div', 'metric-meta', text.note), barEl(m.score));
+      card.append(mh, gaugeEl(m), textEl('div', 'metric-meta', ref), textEl('div', 'metric-meta', text.note));
       card.addEventListener('pointerenter', () => { card.classList.add('active'); overlay.highlight(m.id); });
       card.addEventListener('pointerleave', () => { card.classList.remove('active'); overlay.highlight(null); });
       ui.info.append(card);
@@ -199,14 +205,18 @@ export function initFace({ onSave }) {
     const s = state.front;
     if (!s) { ui.meshCanvas.replaceChildren(); meshView = null; meshShownId = null; return; }
     if (!meshView) meshView = new SpinView(ui.meshCanvas, { distance: 3 });
-    if (meshShownId !== s.id) {
+    const key = `${s.id}:${state.profile?.id ?? 'none'}`;
+    if (meshShownId !== key) {
       meshView.pivot.clear();
-      const group = buildFaceMesh(s.lms, s.canvas);
+      const side = state.profile ? { lms: state.profile.lms, W: state.profile.canvas.width, H: state.profile.canvas.height } : null;
+      const group = buildFaceMesh(s.lms, s.canvas, side);
+      meshView.onFrame = (dt) => group.userData.animate(dt, meshView.camera);
       meshView.pivot.add(group);
       meshView.meshGroup = group;
       meshView.resetView();
-      meshShownId = s.id;
+      meshShownId = key;
     }
+    ui.meshAccuracy.textContent = t(meshView.meshGroup.userData.usedProfile ? 'mesh.accuracy.side' : 'mesh.accuracy.front');
     applyMeshToggles();
   }
 
@@ -267,6 +277,32 @@ function textEl(tag, cls, text) {
   if (cls) el.className = cls;
   el.textContent = text;
   return el;
+}
+
+// Range gauge: the green zone is the reference range, the marker is where this face lands.
+function gaugeEl(m) {
+  const [lo, hi] = m.range, span = hi - lo, from = lo - span * 0.8, to = hi + span * 0.8;
+  const pct = (v) => Math.max(2, Math.min(98, ((v - from) / (to - from)) * 100));
+  const g = document.createElement('div');
+  g.className = `gauge ${band(m.score) || 'good'}`;
+  const zone = document.createElement('i'), mark = document.createElement('b');
+  zone.className = 'zone'; mark.className = 'mark';
+  zone.style.setProperty('--a', `${pct(lo)}%`); zone.style.setProperty('--b', `${pct(hi) - pct(lo)}%`);
+  mark.style.setProperty('--at', `${pct(m.value)}%`);
+  g.append(zone, mark);
+  return g;
+}
+
+// Overall score ring.
+function ringEl(score) {
+  const NS = 'http://www.w3.org/2000/svg', r = 52, c = 2 * Math.PI * r;
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 120 120'); svg.setAttribute('class', `ring ${band(score) || 'good'}`);
+  const mk = (cls, extra) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', '60'); e.setAttribute('cy', '60'); e.setAttribute('r', String(r)); e.setAttribute('class', cls); for (const [k, v] of Object.entries(extra || {})) e.setAttribute(k, v); return e; };
+  const arc = mk('arc', { 'stroke-dasharray': `${(c * score) / 100} ${c}`, transform: 'rotate(-90 60 60)' });
+  const num = document.createElementNS(NS, 'text'); num.setAttribute('x', '60'); num.setAttribute('y', '66'); num.setAttribute('class', 'ring-num'); num.setAttribute('text-anchor', 'middle'); num.textContent = String(score);
+  svg.append(mk('track'), arc, num);
+  return svg;
 }
 
 function barEl(score) {

@@ -24,7 +24,11 @@ const AREA_OUTLINES = {
 };
 const BAND = { good: '#4cd08a', ok: '#f2b84b', low: '#ef6b6b' };
 const bandOf = (score) => (score >= 80 ? BAND.good : score >= 55 ? BAND.ok : BAND.low);
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+// Timeline (ms): a scan sweep, then the feature outlines one after another, then each measurement on its own.
+const SCAN_MS = 1500, OUTLINE_GAP = 320, OUTLINE_MS = 1300, METRIC_GAP = 900, METRIC_MS = 1000, TAIL_MS = 500;
 
 export function createOverlay(canvas) {
   let job = 0;
@@ -51,18 +55,32 @@ export function createOverlay(canvas) {
     for (let i = 1; i < p.length; i++) L += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]);
     return closed ? L + Math.hypot(p[0][0] - p[p.length - 1][0], p[0][1] - p[p.length - 1][1]) : L;
   };
-
-  function paint(frac, activeId) {
-    const { source, lms, W, H, area, metrics, label } = current;
-    let x0 = 0, y0 = 0, x1 = W, y1 = H;
-    {
-      const focus = area === 'overview' ? OUTLINES.oval.ids : ASPECTS[area].focus;
-      const pts = focus.map((i) => [lms[i].x * W, lms[i].y * H]);
-      const xs = pts.map((q) => q[0]), ys = pts.map((q) => q[1]);
-      const pad = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), W * 0.2) * (area === 'overview' ? 0.45 : 0.3);
-      x0 = Math.max(0, Math.min(...xs) - pad); x1 = Math.min(W, Math.max(...xs) + pad);
-      y0 = Math.max(0, Math.min(...ys) - pad); y1 = Math.min(H, Math.max(...ys) + pad);
+  // Point at a fraction of the way along a polyline (the glowing tip of a line being drawn).
+  function along(q, f) {
+    const total = pathLength(q, false);
+    let d = total * f;
+    for (let i = 1; i < q.length; i++) {
+      const seg = Math.hypot(q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]);
+      if (d <= seg || i === q.length - 1) { const u = seg ? Math.min(1, d / seg) : 0; return [q[i - 1][0] + (q[i][0] - q[i - 1][0]) * u, q[i - 1][1] + (q[i][1] - q[i - 1][1]) * u]; }
+      d -= seg;
     }
+    return q[q.length - 1];
+  }
+
+  const names = () => AREA_OUTLINES[current.area];
+  const outlinesEnd = () => SCAN_MS + (names().length - 1) * OUTLINE_GAP + OUTLINE_MS;
+  const metricStart = (j) => outlinesEnd() - 400 + j * METRIC_GAP;
+  const total = () => (current.metrics.length ? metricStart(current.metrics.length - 1) + METRIC_MS : outlinesEnd()) + TAIL_MS;
+
+  // clock: milliseconds since the start; Infinity shows everything finished.
+  function paint(clock, activeId) {
+    const { source, lms, W, H, area, metrics, label } = current;
+    const focus = area === 'overview' ? OUTLINES.oval.ids : ASPECTS[area].focus;
+    const fp = focus.map((i) => [lms[i].x * W, lms[i].y * H]);
+    const xs = fp.map((q) => q[0]), ys = fp.map((q) => q[1]);
+    const pad = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), W * 0.2) * (area === 'overview' ? 0.45 : 0.3);
+    const x0 = Math.max(0, Math.min(...xs) - pad), x1 = Math.min(W, Math.max(...xs) + pad);
+    const y0 = Math.max(0, Math.min(...ys) - pad), y1 = Math.min(H, Math.max(...ys) + pad);
     const sw = x1 - x0, sh = y1 - y0, k = 1080 / sw, sc = 1080 / 720;
     canvas.width = 1080;
     canvas.height = Math.min(1350, Math.round(sh * k));
@@ -78,100 +96,128 @@ export function createOverlay(canvas) {
     ctx.fillStyle = vg;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // scan sweep at the start: a soft band moves down the photo
+    if (clock < SCAN_MS) {
+      const y = canvas.height * ease(clock / SCAN_MS);
+      const g = ctx.createLinearGradient(0, y - 90 * sc, 0, y + 6 * sc);
+      g.addColorStop(0, 'rgba(53,224,192,0)'); g.addColorStop(1, 'rgba(53,224,192,0.32)');
+      ctx.fillStyle = g; ctx.fillRect(0, y - 90 * sc, canvas.width, 96 * sc);
+      ctx.fillStyle = 'rgba(160,255,238,0.9)'; ctx.fillRect(0, y, canvas.width, 1.6 * sc);
+    }
+
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (area === 'overview' && window.FACEMESH_TESSELATION) {
-      ctx.strokeStyle = `rgba(150,235,255,${0.14 * frac})`;
-      ctx.lineWidth = 0.8 * sc;
+      ctx.strokeStyle = `rgba(150,235,255,${0.12 * clamp01((clock - SCAN_MS) / 2200)})`;
+      ctx.lineWidth = 0.7 * sc;
       ctx.beginPath();
       for (const [a, b] of window.FACEMESH_TESSELATION) { ctx.moveTo(...P(a)); ctx.lineTo(...P(b)); }
       ctx.stroke();
     }
 
-    // feature outlines, drawn in along their length with a soft glow
-    for (const name of AREA_OUTLINES[area]) {
+    // feature outlines: one after another, thin with a very small soft glow
+    const focusMode = metrics.length > 0;
+    names().forEach((name, i) => {
+      const f = ease(clamp01((clock - SCAN_MS - i * OUTLINE_GAP) / OUTLINE_MS));
+      if (f <= 0) return;
       const { ids, closed } = OUTLINES[name];
       const p = ids.map(P), L = pathLength(p, closed);
       smoothPath(ctx, p, closed);
       ctx.save();
-      ctx.setLineDash([L * frac + 0.01, L * 2]);
-      ctx.shadowColor = 'rgba(53,224,192,0.85)'; ctx.shadowBlur = 9 * sc;
-      ctx.strokeStyle = 'rgba(120,255,230,0.92)';
-      ctx.lineWidth = 1.7 * sc;
+      ctx.setLineDash([L * f + 0.01, L * 2]);
+      ctx.shadowColor = 'rgba(53,224,192,0.55)'; ctx.shadowBlur = 3 * sc;
+      ctx.strokeStyle = focusMode ? 'rgba(130,255,235,0.55)' : 'rgba(130,255,235,0.9)';
+      ctx.lineWidth = 1.3 * sc;
       ctx.stroke();
       ctx.restore();
-    }
-
+    });
     if (area === 'overview') return;
-    // measured lines and angles
-    const spots = [];
+
+    // measured lines, one measurement at a time; with a hovered one, the others fade back
+    const badges = [];
     metrics.forEach((m, idx) => {
-      const on = m.id === activeId, color = bandOf(m.score), w = (on ? 4.2 : 2.6) * sc;
+      const f = ease(clamp01((clock - metricStart(idx)) / METRIC_MS));
+      if (f <= 0) return;
+      const on = m.id === activeId, dim = activeId && !on;
+      const color = bandOf(m.score), w = (on ? 3 : 1.9) * sc;
       const paintLine = (pts) => {
         const q = pts.map(P);
         const L = pathLength(q, false);
-        for (const pass of [0, 1]) {
-          ctx.save();
-          ctx.beginPath(); ctx.moveTo(...q[0]); q.slice(1).forEach((z) => ctx.lineTo(...z));
-          ctx.setLineDash([L * frac + 0.01, L * 2]);
-          if (pass === 0) { ctx.strokeStyle = 'rgba(8,12,18,0.6)'; ctx.lineWidth = w + 3.2 * sc; } else { ctx.shadowColor = color; ctx.shadowBlur = on ? 14 * sc : 6 * sc; ctx.strokeStyle = color; ctx.lineWidth = w; }
-          ctx.stroke();
-          ctx.restore();
+        ctx.save();
+        ctx.globalAlpha = dim ? 0.22 : 1;
+        ctx.beginPath(); ctx.moveTo(...q[0]); q.slice(1).forEach((z) => ctx.lineTo(...z));
+        ctx.setLineDash([L * f + 0.01, L * 2]);
+        ctx.shadowColor = color; ctx.shadowBlur = 3.5 * sc;
+        ctx.strokeStyle = color; ctx.lineWidth = w;
+        ctx.stroke();
+        ctx.restore();
+        if (f < 1) { // glowing tip of the line being drawn
+          const [tx, ty] = along(q, f);
+          ctx.save(); ctx.shadowColor = color; ctx.shadowBlur = 8 * sc; ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(tx, ty, 3.2 * sc, 0, 7); ctx.fill(); ctx.restore();
         }
       };
-      for (const [a, b] of m.draw) { paintLine([a, b]); spots.push([P(a), color], [P(b), color]); }
+      const dot = (pt) => {
+        if (f < 1) return;
+        ctx.save(); ctx.globalAlpha = dim ? 0.3 : 1; ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.8 * sc, 0, 7);
+        ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = color; ctx.lineWidth = 1.4 * sc; ctx.stroke(); ctx.restore();
+      };
+      for (const [a, b] of m.draw) { paintLine([a, b]); dot(P(a)); dot(P(b)); }
       for (const [a, v, b] of m.angle || []) {
-        paintLine([a, v, b]); spots.push([P(a), color], [P(v), color], [P(b), color]);
+        paintLine([a, v, b]); dot(P(a)); dot(P(v)); dot(P(b));
         const [vx, vy] = P(v), [ax, ay] = P(a), [bx, by] = P(b);
-        let a0 = Math.atan2(ay - vy, ax - vx), a1 = Math.atan2(by - vy, bx - vx);
-        let d = a1 - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
-        ctx.beginPath(); ctx.arc(vx, vy, 26 * sc, a0, a0 + d * frac, d < 0);
-        ctx.strokeStyle = color; ctx.lineWidth = 2 * sc; ctx.stroke();
+        const a0 = Math.atan2(ay - vy, ax - vx);
+        let d = Math.atan2(by - vy, bx - vx) - a0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
+        ctx.save(); ctx.globalAlpha = dim ? 0.22 : 1; ctx.beginPath(); ctx.arc(vx, vy, 22 * sc, a0, a0 + d * f, d < 0);
+        ctx.strokeStyle = color; ctx.lineWidth = 1.6 * sc; ctx.stroke(); ctx.restore();
       }
-      if (frac < 1) return;
-      const anchor = m.draw.length ? [(P(m.draw[0][0])[0] + P(m.draw[0][1])[0]) / 2, (P(m.draw[0][0])[1] + P(m.draw[0][1])[1]) / 2] : P(m.angle[0][1]);
-      spots.push({ at: anchor, n: idx + 1, color, text: on ? label(m) : null });
+      if (f < 1) return;
+      const first = m.draw[0];
+      const [ax, ay] = first ? [(P(first[0])[0] + P(first[1])[0]) / 2, (P(first[0])[1] + P(first[1])[1]) / 2] : P(m.angle[0][1]);
+      badges.push({ x: ax, y: ay - 16 * sc, n: idx + 1, color, dim, text: on ? label(m) : null });
     });
-    for (const s of spots) {
-      if (!Array.isArray(s)) continue;
-      const [[x, y], color] = s;
-      ctx.beginPath(); ctx.arc(x, y, 3.4 * sc, 0, 7);
-      ctx.fillStyle = '#fff'; ctx.fill();
-      ctx.strokeStyle = color; ctx.lineWidth = 1.6 * sc; ctx.stroke();
-    }
-    // numbered markers (match the numbers on the cards); the active one also shows its value
-    for (const s of spots) {
-      if (Array.isArray(s)) continue;
-      const [x, y] = s.at;
-      ctx.font = `700 ${12.5 * sc}px system-ui, sans-serif`;
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      const text = s.text ? `${s.n}  ${s.text}` : String(s.n);
-      const w = Math.max(22 * sc, ctx.measureText(text).width + 14 * sc), h = 22 * sc;
-      ctx.beginPath(); ctx.roundRect(x - w / 2, y - h / 2 - 16 * sc, w, h, h / 2);
-      ctx.fillStyle = s.color; ctx.shadowColor = 'rgba(0,0,0,0.5)'; ctx.shadowBlur = 8 * sc; ctx.fill(); ctx.shadowBlur = 0;
-      ctx.fillStyle = '#0b1218'; ctx.fillText(text, x, y - 16 * sc + 1);
+
+    // numbered markers (match the cards); the active one also shows its value. Pushed apart so none overlap.
+    ctx.font = `700 ${12 * sc}px system-ui, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const h = 21 * sc;
+    for (const b of badges) b.w = Math.max(21 * sc, ctx.measureText(b.text ? `${b.n}  ${b.text}` : String(b.n)).width + 14 * sc);
+    badges.sort((a, b) => a.y - b.y || a.x - b.x);
+    badges.forEach((b, i) => {
+      for (let pass = 0; pass < 8; pass++) {
+        const hit = badges.slice(0, i).find((o) => Math.abs(o.x - b.x) < (o.w + b.w) / 2 + 3 * sc && Math.abs(o.y - b.y) < h + 3 * sc);
+        if (!hit) break;
+        b.x = hit.x + (hit.w + b.w) / 2 + 3 * sc; // spread sideways along the line instead of stacking over it
+      }
+    });
+    for (const b of badges) {
+      ctx.save(); ctx.globalAlpha = b.dim ? 0.35 : 1;
+      ctx.beginPath(); ctx.roundRect(b.x - b.w / 2, b.y - h / 2, b.w, h, h / 2);
+      ctx.fillStyle = b.color; ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 6 * sc; ctx.fill(); ctx.shadowBlur = 0;
+      ctx.fillStyle = '#0b1218'; ctx.fillText(b.text ? `${b.n}  ${b.text}` : String(b.n), b.x, b.y + 1);
+      ctx.restore();
     }
   }
 
   function play() {
     const id = ++job;
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(1, null); return; }
-    const t0 = performance.now();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(Infinity, null); return; }
+    const t0 = performance.now(), end = total();
     const step = (now) => {
       if (id !== job) return;
-      const f = Math.min(1, (now - t0) / 750);
-      paint(ease(f), null);
-      if (f < 1) requestAnimationFrame(step);
+      const clock = now - t0;
+      paint(clock >= end ? Infinity : clock, null);
+      if (clock < end) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
   }
 
   return {
-    // Show a photo with the analysis. animate: draw the lines in; otherwise show them complete.
+    // Show a photo with the analysis. animate: draw the lines in one by one; otherwise show them complete.
     show(args, { animate }) {
       current = args;
-      if (animate) play(); else { job++; paint(1, null); }
+      if (animate) play(); else { job++; paint(Infinity, null); }
     },
-    highlight(activeId) { if (current) { job++; paint(1, activeId); } },
+    highlight(activeId) { if (current) { job++; paint(Infinity, activeId); } },
     clear() { job++; current = null; canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height); },
   };
 }

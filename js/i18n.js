@@ -83,12 +83,10 @@ const TEXT = {
     'body.muscles': 'Muscles', 'body.organs': 'Organs', 'body.skeleton': 'Skeleton', 'body.nerves': 'Nerves', 'body.vessels': 'Blood vessels',
     'body.cut': 'Open the front of the torso', 'body.focus': 'Zoom to', 'body.focus.full': 'Whole body', 'body.focus.torso': 'Torso', 'body.focus.head': 'Head',
     'body.help': 'Drag to spin. Double-click to start or stop auto-spin. Scroll to zoom. Hover a part to see its name.',
+    'mesh.accuracy.front': 'Depth source: single front photo (estimated). Add a side photo on the Side profile tab to measure the real depth of nose, lips and chin.',
+    'mesh.accuracy.side': 'Depth source: front photo plus side photo (nose, lips and chin depth are measured from the side photo).',
+    'overview.overall': 'Overall balance of the measured proportions. Click a category for the details.',
     'footer.medical': 'Educational and informational only. Not medical advice, and not a measure of attractiveness or health. A private, non-commercial hobby project.',
-    'footer.privacy.title': 'Privacy',
-    'footer.privacy.p1': 'Face analysis happens inside your browser. Photos, measurements and the 3D models are never sent to a server.',
-    'footer.privacy.p2': 'Saved photos are encrypted with your passphrase and stored only in this browser. This site has no accounts and no database.',
-    'footer.privacy.p3': 'The site sets no cookies. It remembers only your language choice and the encrypted vault in this browser\'s storage. Clearing the site data removes both.',
-    'footer.privacy.p4': 'Like any website, the hosting provider (GitHub Pages) may log technical data such as your IP address when the page is loaded. The site itself does not collect or see it.',
   },
   de: {
     'app.title': 'Gesichts- und Anatomie-Labor',
@@ -167,12 +165,10 @@ const TEXT = {
     'body.muscles': 'Muskeln', 'body.organs': 'Organe', 'body.skeleton': 'Skelett', 'body.nerves': 'Nerven', 'body.vessels': 'Blutgefäße',
     'body.cut': 'Vorderseite des Rumpfes öffnen', 'body.focus': 'Zoom auf', 'body.focus.full': 'Ganzer Körper', 'body.focus.torso': 'Rumpf', 'body.focus.head': 'Kopf',
     'body.help': 'Ziehen zum Drehen. Doppelklick startet oder stoppt die Auto-Drehung. Scrollen zum Zoomen. Fahre über ein Teil, um seinen Namen zu sehen.',
+    'mesh.accuracy.front': 'Tiefenquelle: ein einzelnes Frontfoto (geschätzt). Füge im Tab Seitenprofil ein Seitenfoto hinzu, um die echte Tiefe von Nase, Lippen und Kinn zu messen.',
+    'mesh.accuracy.side': 'Tiefenquelle: Frontfoto plus Seitenfoto (Tiefe von Nase, Lippen und Kinn wird aus dem Seitenfoto gemessen).',
+    'overview.overall': 'Gesamtbild der gemessenen Proportionen. Klicke eine Kategorie für die Details.',
     'footer.medical': 'Nur zur Information und Bildung. Keine medizinische Beratung und kein Maß für Attraktivität oder Gesundheit. Ein privates, nicht kommerzielles Hobbyprojekt.',
-    'footer.privacy.title': 'Datenschutz',
-    'footer.privacy.p1': 'Die Gesichtsanalyse läuft in deinem Browser. Fotos, Messwerte und die 3D-Modelle werden nie an einen Server geschickt.',
-    'footer.privacy.p2': 'Gespeicherte Fotos werden mit deiner Passphrase verschlüsselt und nur in diesem Browser gespeichert. Die Seite hat keine Konten und keine Datenbank.',
-    'footer.privacy.p3': 'Die Seite setzt keine Cookies. Sie merkt sich nur deine Sprachwahl und den verschlüsselten Tresor im Speicher dieses Browsers. Wenn du die Seitendaten löschst, verschwinden beide.',
-    'footer.privacy.p4': 'Wie bei jeder Website kann der Hosting-Anbieter (GitHub Pages) technische Daten wie deine IP-Adresse protokollieren, wenn die Seite geladen wird. Die Seite selbst erhebt oder sieht sie nicht.',
   },
 };
 
@@ -216,7 +212,7 @@ const METRICS_DE = {
 
 // Body part names. Keys are the English names with the side replaced by SIDE.
 const PARTS_DE = {
-  'Torso': 'Rumpf', 'Neck': 'Hals',
+  'Torso': 'Rumpf', 'Neck': 'Hals', 'Shorts': 'Shorts',
   'Head': 'Kopf', 'Arm (SIDE)': 'Arm (SIDE)',
   'Hand (SIDE)': 'Hand (SIDE)', 'Leg (SIDE)': 'Bein (SIDE)',
   'Foot (SIDE)': 'Fuß (SIDE)', 'Pectoralis major (SIDE)': 'Großer Brustmuskel (SIDE)',

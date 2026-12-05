@@ -75,3 +75,14 @@ numbers. Side-profile landmarks are less reliable than front ones.
 When you add a new measurement or text, add its German version too: the i18n test fails until you do.
 The MediaPipe library needs `'unsafe-eval'` in the Content-Security-Policy, so that permission is granted to the page.
 The "Choose file" button text comes from your browser, not from this site.
+
+## Latest changes
+
+- Entrance notice plus privacy policy, cookie policy and terms of use (EN/DE, `js/legal.js`). The site sets no cookies; it stores only the language, the consent flag and the optional encrypted vault in the browser. **Before publishing, fill in the operator name and address placeholder in `js/legal.js` (German law requires an imprint) and have the texts checked.**
+- Analysis view: a scan sweep, then outlines and measurements are drawn one after another (about ten seconds), thin lines with a very small glow, numbered markers pushed apart so they do not overlap, range gauges per measurement and an overall score ring.
+- 3D head: strand hair that swings with the head (`js/hair.js`), eyes that look around and blink, shaped ears. A side photo (Side profile tab) sets the real depth of nose, lips and chin; with one photo the depth is an estimate.
+- Realistic body: sculpted torso (chest, abdomen, back), head with face and hair, shorts. Still a procedural model, not a scan.
+
+## Honest limits
+
+A single photo cannot give a perfect 3D scan. The face surface comes from MediaPipe landmark depth; the back of the head is inferred.

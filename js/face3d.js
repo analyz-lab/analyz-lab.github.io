@@ -5,6 +5,7 @@
 //  - hair is a shell in the sampled hair colour
 // Depth and the back of the head are estimates from one photo, so the shape is approximate.
 import { THREE } from './viewer.js';
+import { createHair } from './hair.js';
 import { V, curve1d, loft, blob, tube, ellipsoidGeometry, noise3 as noiseHair } from './organic.js';
 
 const FACE_OVAL = [10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288, 397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127, 162, 21, 54, 103, 67, 109];
@@ -43,7 +44,7 @@ function hairTexture() {
   return t;
 }
 
-export function buildFaceMesh(lms, photoCanvas) {
+export function buildFaceMesh(lms, photoCanvas, profile = null) {
   const W = photoCanvas.width, H = photoCanvas.height;
   const pts = lms.slice(0, 468);
   const faceW = Math.abs(pts[234].x - pts[454].x) * W;
@@ -76,6 +77,11 @@ export function buildFaceMesh(lms, photoCanvas) {
     }
     positions.set(next);
   }
+
+  // A side photo gives the true depth along the middle of the face (nose, lips, chin). The difference to the
+  // single-photo estimate is applied to the whole surface, fading out sideways from the midline.
+  let usedProfile = false;
+  if (profile) usedProfile = calibrateWithProfile(positions, profile);
 
   // fade the surface out over three rings of triangles at its edge
   const hops = new Array(468).fill(99);
@@ -224,12 +230,20 @@ export function buildFaceMesh(lms, photoCanvas) {
   const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.62, metalness: 0 });
   parts.add(new THREE.Mesh(blob(skullShape(0, true), { w: 120, h: 90 }), skinMat));
 
-  // ears, between brow and nose-base height
+  // ears, between brow and nose-base height: a flattened outer shell, a rim and a darker inner bowl
   const earY = (at(105).y + at(2).y) / 2, earH = Math.abs(at(105).y - at(2).y) * 0.55;
+  const earInner = new THREE.MeshStandardMaterial({ color: skinColor.clone().multiplyScalar(0.72), roughness: 0.7 });
   for (const sgn of [-1, 1]) {
-    const ear = new THREE.Mesh(ellipsoidGeometry(0.03, earH * 0.9, 0.085), skinMat);
-    ear.position.set(sgn * (hw(earY) + 0.01), earY, zc - 0.02);
-    ear.rotation.y = sgn * 0.35;
+    const ear = new THREE.Group();
+    const shell = new THREE.Mesh(ellipsoidGeometry(0.018, earH * 0.82, 0.062), skinMat);
+    const bowl = new THREE.Mesh(ellipsoidGeometry(0.012, earH * 0.5, 0.036), earInner);
+    bowl.position.set(sgn * 0.012, -earH * 0.04, 0.008);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1, 0.085, 10, 40), skinMat);
+    rim.scale.set(0.02, earH * 0.84, 0.066); rim.rotation.y = Math.PI / 2;
+    rim.scale.set(0.066, earH * 0.84, 0.02); rim.rotation.set(0, Math.PI / 2, 0);
+    ear.add(shell, bowl, rim);
+    ear.position.set(sgn * (hw(earY) + 0.004), earY, zc - 0.03);
+    ear.rotation.set(0, sgn * 0.5, sgn * -0.12);
     parts.add(ear);
   }
   // neck
@@ -246,20 +260,27 @@ export function buildFaceMesh(lms, photoCanvas) {
   wire.visible = false;
   parts.add(skin, wire);
 
-  // ----- eyes -----
+  // ----- eyes: they look around, and the lids blink from time to time -----
+  const eyes = [];
   for (const loop of EYE_LOOPS) {
     const c = loop.map(at).reduce((a, p) => a.add(p), V(0, 0, 0)).multiplyScalar(1 / loop.length);
     const R = 0.105;
     const eye = new THREE.Group();
     eye.position.set(c.x, c.y, c.z - 0.085);
+    const ball = new THREE.Group();
     const cup = (r, theta, color, rough) => { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 12, 0, Math.PI * 2, 0, theta), new THREE.MeshStandardMaterial({ color, roughness: rough })); m.rotation.x = Math.PI / 2; return m; };
-    eye.add(new THREE.Mesh(new THREE.SphereGeometry(R, 40, 28), new THREE.MeshStandardMaterial({ color: 0xece8e0, roughness: 0.25 })));
-    eye.add(cup(R * 1.004, 0.4, eyeColor(loop), 0.3));
-    eye.add(cup(R * 1.008, 0.17, 0x050505, 0.2));
+    ball.add(new THREE.Mesh(new THREE.SphereGeometry(R, 40, 28), new THREE.MeshStandardMaterial({ color: 0xece8e0, roughness: 0.25 })));
+    ball.add(cup(R * 1.004, 0.4, eyeColor(loop), 0.3));
+    ball.add(cup(R * 1.008, 0.17, 0x050505, 0.2));
     const glint = new THREE.Mesh(new THREE.SphereGeometry(0.009, 10, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }));
     glint.position.set(-0.025, 0.03, R * 1.0);
-    eye.add(glint);
+    ball.add(glint);
+    eye.add(ball);
+    // lid: a skin-coloured cap that swings from behind the brow down over the eye
+    const lid = new THREE.Mesh(new THREE.SphereGeometry(R * 1.09, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), skinMat);
+    eye.add(lid);
     parts.add(eye);
+    eyes.push({ ball, lid });
   }
 
   // ----- hair -----
@@ -267,7 +288,7 @@ export function buildFaceMesh(lms, photoCanvas) {
   const hp = hairShell.attributes.position;
   const hairBottom = (x, y, z) => {
     const zn = (z - zc) / Math.max(dz(y), 0.05);
-    const back = yChin + 0.55 * (yTopFace - yChin);
+    const back = yChin + 0.3 * (yTopFace - yChin);
     const side = earY + earH * 1.1;
     let b = back + (side - back) * smooth(-0.9, -0.1, zn);
     b += (yTopFace + 0.02 - b) * smooth(0.12, 0.62, zn);
@@ -286,7 +307,8 @@ export function buildFaceMesh(lms, photoCanvas) {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float clipV;\nvarying float vClip;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvClip = clipV;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vClip;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif (vClip < 0.0) discard;');
   };
-  const hair = new THREE.Mesh(hairShell, hairMat);
+  const hair = new THREE.Group();
+  hair.add(new THREE.Mesh(hairShell, hairMat));
   parts.add(hair);
 
   // ----- facial nerves (yellow), just under the skin -----
@@ -321,16 +343,120 @@ export function buildFaceMesh(lms, photoCanvas) {
 
   // spin around the middle of the head, not around the face landmarks' centre
   parts.position.set(0, -midY, -zc);
+  parts.updateWorldMatrix(true, false);
+
+  // ----- flowing hair: strands rooted on the scalp, simulated so they follow the movement of the head -----
+  if (!hairShell.attributes.normal) hairShell.computeVertexNormals();
+  const hn = hairShell.attributes.normal;
+  const rand = mulberry(7);
+  const roots = [];
+  for (let tries = 0; roots.length < 1100 && tries < 40000; tries++) {
+    const i = Math.floor(rand() * hp.count);
+    if (clip[i] < 0.015) continue;
+    const x = hp.getX(i), y = hp.getY(i), z = hp.getZ(i), zn = (z - zc) / Math.max(dz(y), 0.05);
+    const r = rand();
+    const len = zn > 0.45 ? 0.12 + 0.07 * r : 0.22 + 0.28 * r * (0.6 + 0.4 * smooth(-0.2, -0.8, zn));
+    roots.push({ p: V(x, y, z).addScaledVector(V(hn.getX(i), hn.getY(i), hn.getZ(i)), -0.012), n: V(hn.getX(i), hn.getY(i), hn.getZ(i)), len, shade: 0.75 + 0.5 * rand() });
+  }
+  const collide = (v) => {
+    // head: stay outside the skull and the face surface
+    if (v.y > yChin - 0.02 && v.y < vertexY + 0.1) {
+      const ex = hw(v.y) + 0.03, ez = dz(v.y) + 0.03, lx = v.x, lz = v.z - zc;
+      const d = (lx / ex) ** 2 + (lz / ez) ** 2;
+      if (d < 1) { const k = 1 / Math.sqrt(Math.max(d, 1e-4)); v.x = lx * k; v.z = zc + lz * k; }
+      if (v.z > zc) { const f = surfaceAt(v.x, v.y); if (f && f.a > 0.5 && v.z < f.z + 0.03) v.z = f.z + 0.03; }
+    }
+    // neck
+    if (v.y < yChin + 0.05 && v.y > yChin - 0.9) {
+      const lx = v.x, lz = v.z - (zc - 0.08), d = Math.hypot(lx, lz), R = 0.36;
+      if (d < R) { const k = R / Math.max(d, 1e-4); v.x = lx * k; v.z = zc - 0.08 + lz * k; }
+    }
+    // shoulders
+    if (v.y < yChin - 0.7) {
+      const lx = v.x / 0.8, lz = (v.z - (zc - 0.08)) / 0.45, d = Math.hypot(lx, lz);
+      if (d < 1) { const k = 1 / Math.max(d, 1e-4); v.x = lx * k * 0.8; v.z = zc - 0.08 + lz * k * 0.45; }
+      if (v.y < yChin - 1.0) v.y = yChin - 1.0;
+    }
+  };
+  const strands = createHair({ roots, color: hairColor, toWorld: () => parts.matrixWorld, collide });
+  strands.mesh.name = 'hair-strands';
+  hair.add(strands.mesh);
+
+  // ----- eye movement and blinking -----
+  const blink = { next: 1.5, t: -1 }, gaze = { x: 0, y: 0, tx: 0, ty: 0, next: 0 };
+  const cam = new THREE.Vector3(), headPos = new THREE.Vector3(), q = new THREE.Quaternion(), local = new THREE.Vector3();
+  let clock = 0;
+  function animate(dt, camera) {
+    clock += dt;
+    // blink: close in 70 ms, open in 140 ms, every 2 to 6 s (sometimes twice)
+    let b = 0;
+    if (blink.t >= 0) {
+      blink.t += dt;
+      b = blink.t < 0.07 ? blink.t / 0.07 : Math.max(0, 1 - (blink.t - 0.07) / 0.14);
+      if (blink.t > 0.21) { blink.t = -1; blink.next = clock + (Math.random() < 0.2 ? 0.25 : 2 + Math.random() * 4); }
+    } else if (clock > blink.next) blink.t = 0;
+    // gaze: mostly towards the viewer, with small jumps
+    if (clock > gaze.next) { gaze.tx = (Math.random() - 0.5) * 0.5; gaze.ty = (Math.random() - 0.5) * 0.3; gaze.next = clock + 0.8 + Math.random() * 2.2; }
+    parts.getWorldPosition(headPos); parts.getWorldQuaternion(q);
+    cam.copy(camera.position); local.copy(cam).sub(headPos).applyQuaternion(q.invert());
+    const toX = Math.max(-0.6, Math.min(0.6, Math.atan2(local.x, Math.max(0.1, local.z)))), toY = Math.max(-0.4, Math.min(0.4, Math.atan2(local.y, Math.max(0.1, local.z))));
+    gaze.x += (toX * 0.6 + gaze.tx - gaze.x) * Math.min(1, dt * 14);
+    gaze.y += (toY * 0.6 + gaze.ty - gaze.y) * Math.min(1, dt * 14);
+    for (const { ball, lid } of eyes) {
+      ball.rotation.set(-gaze.y, gaze.x, 0);
+      lid.rotation.x = -1.45 + b * (1.45 + Math.PI / 2);
+    }
+    parts.updateWorldMatrix(true, false);
+    strands.update(dt, camera);
+  }
 
   group.userData = {
-    skin, wire, hair, nerves, faceMat, skinMat, hairMat, texture, skinColor, triangles: tris.length,
+    skin, wire, hair, nerves, faceMat, skinMat, hairMat, texture, skinColor, triangles: tris.length, usedProfile, animate,
     setPhoto(on) { faceMat.map = on ? texture : null; faceMat.color.copy(on ? new THREE.Color(1, 1, 1) : skinColor); faceMat.needsUpdate = true; },
     setNerves(on) {
       nerves.visible = on;
-      for (const m of [faceMat, skinMat, hairMat]) { m.transparent = m === faceMat || on; m.opacity = on ? 0.32 : 1; m.depthWrite = !on; m.needsUpdate = true; }
+      for (const m of [faceMat, skinMat, hairMat, strands.material]) { m.transparent = m === faceMat || on; m.opacity = on ? 0.32 : 1; m.depthWrite = !on; m.needsUpdate = true; }
     },
   };
   return group;
+}
+
+function mulberry(a) {
+  return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+// Midline of the face from forehead to chin: the landmarks whose depth a side photo shows directly.
+const MIDLINE = [10, 151, 9, 8, 168, 6, 197, 195, 5, 4, 1, 19, 94, 2, 164, 0, 11, 12, 13, 14, 15, 16, 17, 18, 200, 199, 175, 152];
+
+// Changes the z of the surface (positions, in head units) so that the midline follows the side photo.
+// profile: { lms, W, H } from a side photo. Returns false when the side photo is not usable.
+function calibrateWithProfile(positions, profile) {
+  const { lms, W, H } = profile;
+  const wp = (i) => [lms[i].x * W, lms[i].y * H];
+  const frontY = (i) => positions[i * 3 + 1], frontZ = (i) => positions[i * 3 + 2];
+  const hFront = frontY(10) - frontY(152), hSide = Math.abs(wp(152)[1] - wp(10)[1]);
+  if (!(hSide > 20) || !(hFront > 0.3)) return false;
+  const scale = hFront / hSide;
+  // which way the person faces: the nose tip lies on the side of the face away from the ear
+  const dir = wp(4)[0] > (wp(234)[0] + wp(454)[0]) / 2 ? 1 : -1;
+  const side = MIDLINE.map((i) => dir * wp(i)[0] * scale);
+  const front = MIDLINE.map(frontZ);
+  const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+  const offset = mean(front) - mean(side);
+  const delta = MIDLINE.map((i, k) => Math.max(-0.35, Math.min(0.35, side[k] + offset - front[k])));
+  // the nose has to stand out of the face in the side photo, otherwise the side photo is not a profile
+  if (Math.max(...side) - Math.min(...side) < 0.12) return false;
+  const byY = MIDLINE.map((i, k) => [frontY(i), delta[k]]).sort((a, b) => a[0] - b[0]);
+  const deltaAt = (y) => {
+    if (y <= byY[0][0]) return byY[0][1];
+    for (let k = 0; k < byY.length - 1; k++) if (y <= byY[k + 1][0]) return byY[k][1] + ((byY[k + 1][1] - byY[k][1]) * (y - byY[k][0])) / Math.max(1e-6, byY[k + 1][0] - byY[k][0]);
+    return byY[byY.length - 1][1];
+  };
+  for (let i = 0; i < 468; i++) {
+    const x = positions[i * 3], y = positions[i * 3 + 1];
+    positions[i * 3 + 2] += 0.85 * deltaAt(y) * Math.exp(-((x / 0.4) ** 2));
+  }
+  return true;
 }
 
 // Left/right counterpart of the landmarks used for the nerve paths.

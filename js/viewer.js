@@ -54,6 +54,8 @@ export class SpinView {
 
     new ResizeObserver(() => this.resize()).observe(container);
     this.resize();
+    this.onFrame = null; // called every rendered frame with the seconds since the last one
+    this.last = performance.now();
     this.loop = this.loop.bind(this);
     requestAnimationFrame(this.loop);
   }
@@ -82,7 +84,10 @@ export class SpinView {
 
   loop() {
     requestAnimationFrame(this.loop);
+    const now = performance.now(), dt = (now - this.last) / 1000;
+    this.last = now;
     if (this.container.offsetParent === null) return; // hidden tab: skip rendering
+    this.onFrame?.(dt);
     if (this.autoSpin && !this.dragging) this.pivot.rotation.y += 0.008;
     this.camera.position.z += (this.goal.z - this.camera.position.z) * 0.14;
     this.pivot.position.y += (this.goal.y - this.pivot.position.y) * 0.14;
