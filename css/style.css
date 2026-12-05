@@ -315,3 +315,6 @@ dialog#legal button#legal-close { position: sticky; bottom: 0; }
 @keyframes breathe { 50% { opacity: .45; } }
 dialog#legal button#legal-close { box-shadow: 0 0 0 10px #131a2e; }
 .ladder details { margin-top: 10px; } .ladder summary { cursor: pointer; } .ladder summary:hover { color: var(--text); }
+.nf { text-align: center; padding-top: 20vh; }
+.status.busy::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border-radius: 50%; border: 2px solid rgba(53, 224, 192, .3); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }

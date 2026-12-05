@@ -106,7 +106,7 @@ export function initFace({ onSave, paywall }) {
   const renderStatus = () => { ui.status.textContent = statusFn(); ui.status.className = `status ${statusClass}`; };
 
   async function analyze(kind, blob, fromVault) {
-    setStatus(() => t('status.analyzing'));
+    setStatus(() => t('status.analyzing'), 'busy');
     try {
       if (!fromVault && kind === 'front') await paywall.beforeScan();
       const canvas = await loadCanvas(blob);
