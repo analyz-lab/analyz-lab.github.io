@@ -15,7 +15,7 @@ const TEXT = {
     'how.1.t': 'Add a photo', 'how.1.d': 'A front photo, and a side photo if you like.',
     'how.2.t': 'Explore each area', 'how.2.d': 'Lines, angles and a score for eyes, nose, mouth, jaw and more.',
     'how.3.t': 'Spin and save', 'how.3.d': 'View the 3D head and keep photos in your private vault.',
-    'mesh.hair': 'Hair', 'mesh.nerves': 'Nerves', 'upload.choose': 'Choose or drop a photo',
+    'upload.choose': 'Choose or drop a photo',
     'nav.face': 'Face analyzer', 'nav.anatomy': '3D anatomy',
     'face.privacy': 'Your photos are processed in this browser tab and never uploaded. Saved photos are encrypted with your passphrase on this device only.',
     'mode.analyze': 'Analyze', 'mode.vault': 'Private photos',
@@ -26,13 +26,13 @@ const TEXT = {
     'upload.profile.hint': 'Head turned 45° to 75°, looking straight ahead',
     'save.btn': 'Save to private vault',
     'save.done.one': 'Saved 1 photo.', 'save.done.other': 'Saved {n} photos.',
-    'tab.overview': 'Overview', 'tab.mesh': '3D face',
+    'tab.overview': 'Overview', 
     'a.symmetry': 'Symmetry', 'a.proportions': 'Proportions', 'a.eyes': 'Eye area', 'a.brows': 'Brows',
     'a.nose': 'Nose', 'a.mouth': 'Mouth & lips', 'a.jaw': 'Jaw & chin', 'a.profile': 'Side profile',
-    'mesh.photo': 'Photo surface', 'mesh.wire': 'Wireframe',
+    
     'view.reset': 'Reset view',
     'view.help': 'Drag to spin. Double-click to start or stop auto-spin. Scroll to zoom.',
-    'mesh.note': 'Depth and the back of the head are estimated from one photo, so treat the shape as approximate. Eye and hair colour are taken from your photo.',
+    
     'scores.note': 'Scores show how close each measurement is to a commonly cited reference range, from 0 to 100. They measure geometry, not attractiveness or health, and the ranges are approximate and not calibrated to any population.',
     'status.analyzing': 'Analyzing...',
     'overview.hint': 'Click an area to see its measurements.',
@@ -83,12 +83,12 @@ const TEXT = {
     'body.muscles': 'Muscles', 'body.organs': 'Organs', 'body.skeleton': 'Skeleton', 'body.nerves': 'Nerves', 'body.vessels': 'Blood vessels',
     'body.cut': 'Open the front of the torso', 'body.face': 'Face', 'body.face.noah': 'Noah', 'body.face.marcus': 'Marcus', 'body.face.kenji': 'Kenji', 'body.focus': 'Zoom to', 'body.focus.full': 'Whole body', 'body.focus.torso': 'Torso', 'body.focus.head': 'Head',
     'body.help': 'Drag to spin. Double-click to start or stop auto-spin. Scroll to zoom. Hover a part to see its name.',
-    'mesh.accuracy.front': 'Depth source: single front photo (estimated). Add a side photo on the Side profile tab to measure the real depth of nose, lips and chin.',
-    'mesh.accuracy.side': 'Depth source: front photo plus side photo (nose, lips and chin depth are measured from the side photo).',
+    
+    
     'tier.title': 'Ranking', 'tier.sub3': 'Sub 3', 'tier.sub5': 'Sub 5', 'tier.ltn': 'LTN', 'tier.mtn': 'MTN', 'tier.htn': 'HTN', 'tier.chadlite': 'Chadlite', 'tier.chad': 'Chad', 'tier.adamlite': 'Adamlite', 'tier.trueadam': 'True Adam',
     'tier.note': 'The ranking ladder is a community slang scale (Sub 3, Sub 5, LTN, MTN, HTN, Chadlite, Chad, Adamlite, True Adam). True Adam is a theoretical perfect face that no one can reach, so it stays locked. Here it only shows how closely your measured proportions match the reference ranges. It is not a measure of attractiveness, health or worth, and the claim that looks decide a life is not supported by science.',
     'phase.step': 'Step {i} of {n}', 'phase.scan': 'Finding the face points', 'phase.outline': 'Tracing the outlines ({i}/{n})', 'phase.measure': 'Measuring: {name}', 'phase.score': 'Scoring the measurements',
-    'overview.overall': 'Overall balance of the measured proportions. Click a category for the details.',
+    'overview.overall': 'Overall balance of the measured proportions. Use the tabs above for the details of each area.',
     'footer.medical': 'Educational and informational only. Not medical advice, and not a measure of attractiveness or health. A private, non-commercial hobby project.',
   },
   de: {
@@ -100,7 +100,7 @@ const TEXT = {
     'how.1.t': 'Foto hinzufügen', 'how.1.d': 'Ein Frontfoto und, wenn du magst, ein Seitenfoto.',
     'how.2.t': 'Bereiche erkunden', 'how.2.d': 'Linien, Winkel und eine Bewertung für Augen, Nase, Mund, Kiefer und mehr.',
     'how.3.t': 'Drehen und speichern', 'how.3.d': 'Sieh den 3D-Kopf und bewahre Fotos im privaten Tresor auf.',
-    'mesh.hair': 'Haare', 'mesh.nerves': 'Nerven', 'upload.choose': 'Foto wählen oder hierher ziehen',
+    'upload.choose': 'Foto wählen oder hierher ziehen',
     'nav.face': 'Gesichtsanalyse', 'nav.anatomy': '3D-Anatomie',
     'face.privacy': 'Deine Fotos werden in diesem Browser-Tab verarbeitet und nie hochgeladen. Gespeicherte Fotos werden mit deiner Passphrase verschlüsselt und bleiben nur auf diesem Gerät.',
     'mode.analyze': 'Analysieren', 'mode.vault': 'Private Fotos',
@@ -111,13 +111,13 @@ const TEXT = {
     'upload.profile.hint': 'Kopf um 45° bis 75° gedreht, Blick geradeaus',
     'save.btn': 'Im privaten Tresor speichern',
     'save.done.one': '1 Foto gespeichert.', 'save.done.other': '{n} Fotos gespeichert.',
-    'tab.overview': 'Übersicht', 'tab.mesh': '3D-Gesicht',
+    'tab.overview': 'Übersicht', 
     'a.symmetry': 'Symmetrie', 'a.proportions': 'Proportionen', 'a.eyes': 'Augenpartie', 'a.brows': 'Augenbrauen',
     'a.nose': 'Nase', 'a.mouth': 'Mund und Lippen', 'a.jaw': 'Kiefer und Kinn', 'a.profile': 'Seitenprofil',
-    'mesh.photo': 'Foto-Oberfläche', 'mesh.wire': 'Drahtgitter',
+    
     'view.reset': 'Ansicht zurücksetzen',
     'view.help': 'Ziehen zum Drehen. Doppelklick startet oder stoppt die Auto-Drehung. Scrollen zum Zoomen.',
-    'mesh.note': 'Tiefe und Hinterkopf werden aus einem Foto geschätzt, die Form ist also nur ungefähr. Augen- und Haarfarbe stammen aus deinem Foto.',
+    
     'scores.note': 'Die Werte zeigen von 0 bis 100, wie nah jede Messung an einem häufig genannten Referenzbereich liegt. Sie messen Geometrie, nicht Attraktivität oder Gesundheit, und die Bereiche sind ungefähr und an keine Bevölkerungsgruppe angepasst.',
     'status.analyzing': 'Analysiere...',
     'overview.hint': 'Klicke auf einen Bereich, um seine Messwerte zu sehen.',
@@ -168,12 +168,12 @@ const TEXT = {
     'body.muscles': 'Muskeln', 'body.organs': 'Organe', 'body.skeleton': 'Skelett', 'body.nerves': 'Nerven', 'body.vessels': 'Blutgefäße',
     'body.cut': 'Vorderseite des Rumpfes öffnen', 'body.face': 'Gesicht', 'body.face.noah': 'Noah', 'body.face.marcus': 'Marcus', 'body.face.kenji': 'Kenji', 'body.focus': 'Zoom auf', 'body.focus.full': 'Ganzer Körper', 'body.focus.torso': 'Rumpf', 'body.focus.head': 'Kopf',
     'body.help': 'Ziehen zum Drehen. Doppelklick startet oder stoppt die Auto-Drehung. Scrollen zum Zoomen. Fahre über ein Teil, um seinen Namen zu sehen.',
-    'mesh.accuracy.front': 'Tiefenquelle: ein einzelnes Frontfoto (geschätzt). Füge im Tab Seitenprofil ein Seitenfoto hinzu, um die echte Tiefe von Nase, Lippen und Kinn zu messen.',
-    'mesh.accuracy.side': 'Tiefenquelle: Frontfoto plus Seitenfoto (Tiefe von Nase, Lippen und Kinn wird aus dem Seitenfoto gemessen).',
+    
+    
     'tier.title': 'Rang', 'tier.sub3': 'Sub 3', 'tier.sub5': 'Sub 5', 'tier.ltn': 'LTN', 'tier.mtn': 'MTN', 'tier.htn': 'HTN', 'tier.chadlite': 'Chadlite', 'tier.chad': 'Chad', 'tier.adamlite': 'Adamlite', 'tier.trueadam': 'True Adam',
     'tier.note': 'Die Rangleiter ist eine Slang-Skala aus dem Netz (Sub 3, Sub 5, LTN, MTN, HTN, Chadlite, Chad, Adamlite, True Adam). True Adam ist ein theoretisch perfektes Gesicht, das niemand erreichen kann, deshalb bleibt es gesperrt. Hier zeigt sie nur, wie nah deine gemessenen Proportionen an den Referenzbereichen liegen. Sie sagt nichts über Attraktivität, Gesundheit oder Wert aus, und die Behauptung, das Aussehen entscheide über ein Leben, ist wissenschaftlich nicht belegt.',
     'phase.step': 'Schritt {i} von {n}', 'phase.scan': 'Gesichtspunkte werden gefunden', 'phase.outline': 'Umrisse werden nachgezeichnet ({i}/{n})', 'phase.measure': 'Messung: {name}', 'phase.score': 'Messwerte werden bewertet',
-    'overview.overall': 'Gesamtbild der gemessenen Proportionen. Klicke eine Kategorie für die Details.',
+    'overview.overall': 'Gesamtbild der gemessenen Proportionen. Die Tabs oben zeigen die Details zu jedem Bereich.',
     'footer.medical': 'Nur zur Information und Bildung. Keine medizinische Beratung und kein Maß für Attraktivität oder Gesundheit. Ein privates, nicht kommerzielles Hobbyprojekt.',
   },
 };

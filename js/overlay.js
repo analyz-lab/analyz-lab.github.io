@@ -22,8 +22,8 @@ const AREA_OUTLINES = {
   nose: ['noseBridge', 'noseBase'], mouth: ['lips', 'lipsIn'], jaw: ['jaw', 'lips'],
   profile: ['oval', 'noseBridge', 'noseBase', 'lips'],
 };
-const BAND = { good: '#4cd08a', ok: '#f2b84b', low: '#ef6b6b' };
-const bandOf = (score) => (score >= 80 ? BAND.good : score >= 55 ? BAND.ok : BAND.low);
+const BAND = { great: '#5ab0ff', good: '#4cd08a', ok: '#f2b84b', low: '#ef6b6b' };
+const bandOf = (score) => (score >= 90 ? BAND.great : score >= 70 ? BAND.good : score >= 40 ? BAND.ok : BAND.low);
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 

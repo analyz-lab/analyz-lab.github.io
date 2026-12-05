@@ -1,8 +1,6 @@
 // Face analyzer screen: load photos, detect landmarks, show per-area measurements and the 3D face.
 import { analyzeFront, analyzeProfile, TIERS, tierIndex, overallScore } from './metrics.js';
 import { createOverlay } from './overlay.js';
-import { buildFaceMesh } from './face3d.js';
-import { SpinView } from './viewer.js';
 import { AppError } from './errors.js';
 import { t, metricText, unitText, formatNumber, errorText } from './i18n.js';
 
@@ -86,22 +84,20 @@ async function loadCanvas(blob) {
 }
 
 const fmt = (m) => `${formatNumber(m.value, m.unit === 'ratio' ? 2 : 1)}${unitText(m.unit)}`;
-const band = (s) => (s >= 80 ? '' : s >= 55 ? 'ok' : 'low');
+// Colour bands: red (poor), yellow (middle), green (good), blue (excellent). Used by lines, markers, gauges, bars and rings.
+export const band = (s) => (s >= 90 ? 'great' : s >= 70 ? 'good' : s >= 40 ? 'ok' : 'low');
 const warningText = (w) => t(w.key, w.params);
 
 export function initFace({ onSave }) {
   const ui = {
     status: $('status'), results: $('results'), tabs: $('face-tabs'), aspectView: $('aspect-view'),
-    meshView: $('mesh-view'), overlay: $('overlay'), meshAccuracy: $('mesh-accuracy'), info: $('aspect-info'), save: $('save-btn'), saveMsg: $('save-msg'),
-    meshCanvas: $('mesh-canvas'), meshPhoto: $('mesh-photo'), meshWire: $('mesh-wire'), meshHair: $('mesh-hair'), meshNerves: $('mesh-nerves'),
+    overlay: $('overlay'), info: $('aspect-info'), save: $('save-btn'), saveMsg: $('save-msg'),
   };
   const state = { front: null, profile: null };
   const overlay = createOverlay(ui.overlay);
   let shownKey = null;
   let tab = 'overview';
   let nextId = 1;
-  let meshView = null;
-  let meshShownId = null;
   // Messages are stored as functions so they can be re-translated when the language changes.
   let statusFn = () => '', statusClass = '', saveMsgFn = () => '';
 
@@ -133,10 +129,7 @@ export function initFace({ onSave }) {
 
   function render() {
     for (const b of ui.tabs.querySelectorAll('button')) b.classList.toggle('active', b.dataset.tab === tab);
-    const mesh = tab === 'mesh';
-    ui.aspectView.hidden = mesh;
-    ui.meshView.hidden = !mesh;
-    if (mesh) renderMesh(); else renderAspect();
+    renderAspect();
   }
 
   function renderAspect() {
@@ -156,16 +149,6 @@ export function initFace({ onSave }) {
       hero.className = 'overall';
       hero.append(ringEl(overall), textEl('div', 'overall-text', t('overview.overall')));
       ui.info.append(hero, ladderEl(overall));
-      for (const [key, a] of all) {
-        const row = document.createElement('div');
-        row.className = 'overview-row clickable';
-        const head = document.createElement('div');
-        head.className = 'aspect-score';
-        head.append(textEl('span', '', t(`a.${key}`)), tierChip(a.score), textEl('span', 'big', String(a.score)));
-        row.append(head, barEl(a.score));
-        row.addEventListener('click', () => { tab = key; render(); });
-        ui.info.append(row);
-      }
       ui.info.append(textEl('p', 'muted fine', t('overview.hint')));
       showOverlay(kind, 'overview');
       return;
@@ -182,7 +165,7 @@ export function initFace({ onSave }) {
       card.className = 'metric';
       const mh = document.createElement('div');
       mh.className = 'metric-head';
-      const num = textEl('span', `num ${band(m.score) || 'good'}`, String(n + 1));
+      const num = textEl('span', `num ${band(m.score)}`, String(n + 1));
       mh.append(num, textEl('span', 'metric-label', text.label), textEl('span', 'metric-val', fmt(m)));
       const ref = t('metric.ref', { lo: formatNumber(m.range[0], 2), hi: formatNumber(m.range[1], 2), unit: unitText(m.unit), score: m.score });
       card.append(mh, gaugeEl(m), textEl('div', 'metric-meta', ref), textEl('div', 'metric-meta', text.note));
@@ -201,34 +184,6 @@ export function initFace({ onSave }) {
     overlay.show({ source: s.canvas, lms: s.lms, W: s.canvas.width, H: s.canvas.height, area, metrics: area === 'overview' ? [] : s.result.aspects[area].metrics, label: fmt, caption: (key, params) => t(`phase.${key}`, params), metricName: (m) => metricText(m).label }, { animate });
   }
 
-  function renderMesh() {
-    const s = state.front;
-    if (!s) { ui.meshCanvas.replaceChildren(); meshView = null; meshShownId = null; return; }
-    if (!meshView) meshView = new SpinView(ui.meshCanvas, { distance: 3 });
-    const key = `${s.id}:${state.profile?.id ?? 'none'}`;
-    if (meshShownId !== key) {
-      meshView.pivot.clear();
-      const side = state.profile ? { lms: state.profile.lms, W: state.profile.canvas.width, H: state.profile.canvas.height } : null;
-      const group = buildFaceMesh(s.lms, s.canvas, side);
-      meshView.onFrame = (dt) => group.userData.animate(dt, meshView.camera);
-      meshView.pivot.add(group);
-      meshView.meshGroup = group;
-      meshView.resetView();
-      meshShownId = key;
-    }
-    ui.meshAccuracy.textContent = t(meshView.meshGroup.userData.usedProfile ? 'mesh.accuracy.side' : 'mesh.accuracy.front');
-    applyMeshToggles();
-  }
-
-  function applyMeshToggles() {
-    if (!meshView?.meshGroup) return;
-    const head = meshView.meshGroup.userData;
-    head.setPhoto(ui.meshPhoto.checked);
-    head.wire.visible = ui.meshWire.checked;
-    head.hair.visible = ui.meshHair.checked;
-    head.setNerves(ui.meshNerves.checked);
-  }
-
   // ---------- events ----------
   $('face-tabs').addEventListener('click', (e) => {
     const target = e.target.closest('button')?.dataset.tab;
@@ -238,8 +193,6 @@ export function initFace({ onSave }) {
     const input = $(`file-${kind}`);
     input.addEventListener('change', () => { const f = input.files[0]; if (f) analyze(kind, f, false); input.value = ''; });
   }
-  for (const box of [ui.meshPhoto, ui.meshWire, ui.meshHair, ui.meshNerves]) box.addEventListener('change', applyMeshToggles);
-  $('mesh-reset').addEventListener('click', () => meshView?.resetView());
   document.addEventListener('languagechange', () => {
     renderStatus();
     ui.saveMsg.textContent = saveMsgFn();
@@ -264,8 +217,6 @@ export function initFace({ onSave }) {
     clearVaultDerived() {
       for (const kind of ['front', 'profile']) if (state[kind]?.fromVault) state[kind] = null;
       if (!state.profile && tab === 'profile') tab = 'overview';
-      meshShownId = null;
-      meshView?.pivot.clear();
       refresh();
     },
     setSaveMessage: (fn) => { saveMsgFn = fn; ui.saveMsg.textContent = fn(); },
@@ -300,7 +251,7 @@ function gaugeEl(m) {
   const [lo, hi] = m.range, span = hi - lo, from = lo - span * 0.8, to = hi + span * 0.8;
   const pct = (v) => Math.max(2, Math.min(98, ((v - from) / (to - from)) * 100));
   const g = document.createElement('div');
-  g.className = `gauge ${band(m.score) || 'good'}`;
+  g.className = `gauge ${band(m.score)}`;
   const zone = document.createElement('i'), mark = document.createElement('b');
   zone.className = 'zone'; mark.className = 'mark';
   zone.style.setProperty('--a', `${pct(lo)}%`); zone.style.setProperty('--b', `${pct(hi) - pct(lo)}%`);
@@ -313,7 +264,7 @@ function gaugeEl(m) {
 function ringEl(score) {
   const NS = 'http://www.w3.org/2000/svg', r = 52, c = 2 * Math.PI * r;
   const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 120 120'); svg.setAttribute('class', `ring ${band(score) || 'good'}`);
+  svg.setAttribute('viewBox', '0 0 120 120'); svg.setAttribute('class', `ring ${band(score)}`);
   const mk = (cls, extra) => { const e = document.createElementNS(NS, 'circle'); e.setAttribute('cx', '60'); e.setAttribute('cy', '60'); e.setAttribute('r', String(r)); e.setAttribute('class', cls); for (const [k, v] of Object.entries(extra || {})) e.setAttribute(k, v); return e; };
   const arc = mk('arc', { 'stroke-dasharray': `${(c * score) / 100} ${c}`, transform: 'rotate(-90 60 60)' });
   const num = document.createElementNS(NS, 'text'); num.setAttribute('x', '60'); num.setAttribute('y', '66'); num.setAttribute('class', 'ring-num'); num.setAttribute('text-anchor', 'middle'); num.textContent = String(score);
