@@ -43,7 +43,9 @@ const LAYERS = ['muscles', 'organs', 'skeleton', 'nerves', 'vessels'];
 
 export function initAnatomy() {
   const container = document.getElementById('body-canvas');
-  const view = new SpinView(container, { distance: 3.3, minFactor: 0.2 });
+  // Whole-body camera distance: farther back on tall (phone) screens so the figure is not cropped.
+  const fullDist = () => (container.clientWidth / Math.max(1, container.clientHeight) < 1 ? 3.7 : 3.05);
+  const view = new SpinView(container, { distance: fullDist(), minFactor: 0.2 });
   const parts = buildBody();
   addSkinGrain(parts.skinReal);
   parts.muscleMat.map = fiberTexture();
@@ -78,10 +80,10 @@ export function initAnatomy() {
   });
   Object.values(boxes).forEach((b) => b.addEventListener('change', apply));
   cutBox.addEventListener('change', apply);
-  document.getElementById('body-reset').addEventListener('click', () => { view.resetView(); view.focus(0.9, 3.3); });
+  document.getElementById('body-reset').addEventListener('click', () => { view.resetView(); view.focus(0.9, fullDist()); });
   document.getElementById('body-focus').addEventListener('click', (e) => {
     const f = e.target.closest('button')?.dataset.focus;
-    if (f === 'full') view.focus(0.9, 3.3);
+    if (f === 'full') view.focus(0.9, fullDist());
     if (f === 'torso') view.focus(1.22, 1.15);
     if (f === 'head') view.focus(1.64, 0.55);
   });

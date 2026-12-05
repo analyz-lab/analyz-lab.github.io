@@ -294,3 +294,17 @@ a.go-small { display: inline-block; text-decoration: none; }
 input[type="text"], input[type="password"] { background: rgba(8, 12, 18, .7); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font: inherit; transition: border-color .2s, box-shadow .2s; }
 input[type="text"]:focus, input[type="password"]:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(53, 224, 192, .15); }
 input::placeholder { color: var(--muted); }
+.aspect-score .tier { margin-right: auto; }
+@media (max-width: 600px) {
+  header { padding: 10px 14px; gap: 8px; }
+  h1 { font-size: 17px; }
+  .header-right { gap: 8px; width: 100%; justify-content: space-between; }
+  body.home .header-right { width: auto; }
+  header button { padding: 6px 11px; font-size: 14px; }
+  .hero-title { font-size: 34px; }
+  .go { width: 148px; height: 148px; }
+  main { padding: 6px 12px 40px; }
+  #features { padding: 8px 14px 40px; }
+  .foot-main { flex-direction: column; align-items: flex-start; }
+  dialog { padding: 20px 18px; }
+}
