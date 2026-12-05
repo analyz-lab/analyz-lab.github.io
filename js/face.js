@@ -1,5 +1,5 @@
 // Face analyzer screen: load photos, detect landmarks, show per-area measurements and the 3D face.
-import { analyzeFront, analyzeProfile } from './metrics.js';
+import { analyzeFront, analyzeProfile, TIERS, tierIndex, overallScore } from './metrics.js';
 import { createOverlay } from './overlay.js';
 import { buildFaceMesh } from './face3d.js';
 import { SpinView } from './viewer.js';
@@ -151,17 +151,17 @@ export function initFace({ onSave }) {
     if (tab === 'overview') {
       for (const w of [state.front?.result.warnings, state.profile?.result.warnings].flat().filter(Boolean)) ui.info.append(textEl('div', 'warn-box', warningText(w)));
       const all = Object.entries({ ...state.front?.result.aspects, ...state.profile?.result.aspects });
-      const overall = Math.round(all.reduce((sum, [, a]) => sum + a.score, 0) / all.length);
+      const overall = overallScore(all.map(([, a]) => a.score));
       const hero = document.createElement('div');
       hero.className = 'overall';
       hero.append(ringEl(overall), textEl('div', 'overall-text', t('overview.overall')));
-      ui.info.append(hero);
+      ui.info.append(hero, ladderEl(overall));
       for (const [key, a] of all) {
         const row = document.createElement('div');
         row.className = 'overview-row clickable';
         const head = document.createElement('div');
         head.className = 'aspect-score';
-        head.append(textEl('span', '', t(`a.${key}`)), textEl('span', 'big', String(a.score)));
+        head.append(textEl('span', '', t(`a.${key}`)), tierChip(a.score), textEl('span', 'big', String(a.score)));
         row.append(head, barEl(a.score));
         row.addEventListener('click', () => { tab = key; render(); });
         ui.info.append(row);
@@ -173,7 +173,7 @@ export function initFace({ onSave }) {
     const aspect = s.result.aspects[tab];
     const head = document.createElement('div');
     head.className = 'aspect-score';
-    head.append(textEl('span', '', t(`a.${tab}`)), textEl('span', 'big', String(aspect.score)));
+    head.append(textEl('span', '', t(`a.${tab}`)), tierChip(aspect.score), textEl('span', 'big', String(aspect.score)));
     ui.info.append(head, barEl(aspect.score));
     for (const w of s.result.warnings) ui.info.append(textEl('div', 'warn-box', warningText(w)));
     for (const [n, m] of aspect.metrics.entries()) {
@@ -198,7 +198,7 @@ export function initFace({ onSave }) {
     const key = `${s.id}:${area}`;
     const animate = key !== shownKey; // draw the lines in only when the photo or tab changed
     shownKey = key;
-    overlay.show({ source: s.canvas, lms: s.lms, W: s.canvas.width, H: s.canvas.height, area, metrics: area === 'overview' ? [] : s.result.aspects[area].metrics, label: fmt }, { animate });
+    overlay.show({ source: s.canvas, lms: s.lms, W: s.canvas.width, H: s.canvas.height, area, metrics: area === 'overview' ? [] : s.result.aspects[area].metrics, label: fmt, caption: (key, params) => t(`phase.${key}`, params), metricName: (m) => metricText(m).label }, { animate });
   }
 
   function renderMesh() {
@@ -270,6 +270,22 @@ export function initFace({ onSave }) {
     },
     setSaveMessage: (fn) => { saveMsgFn = fn; ui.saveMsg.textContent = fn(); },
   };
+}
+
+// Ranking chip and ladder (see TIERS in metrics.js).
+function tierChip(score) {
+  const i = tierIndex(score);
+  return textEl('span', `tier t-${i}`, t(`tier.${TIERS[i].key}`));
+}
+function ladderEl(score) {
+  const box = document.createElement('div');
+  box.className = 'ladder';
+  const cur = tierIndex(score);
+  const row = document.createElement('div');
+  row.className = 'ladder-row';
+  TIERS.forEach((tier, i) => row.append(textEl('span', `rung t-${i}${i === cur ? ' on' : ''}${i < cur ? ' passed' : ''}`, t(`tier.${tier.key}`))));
+  box.append(textEl('div', 'ladder-title', `${t('tier.title')}: ${t(`tier.${TIERS[cur].key}`)}`), row, textEl('p', 'muted fine', t('tier.note')));
+  return box;
 }
 
 function textEl(tag, cls, text) {

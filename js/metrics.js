@@ -218,3 +218,16 @@ export function analyzeProfile(lms, w, h) {
   if (yaw < 30) warnings.push({ key: 'warn.notturned', params: { deg: Math.round(yaw) } });
   return { kind: 'profile', yaw, warnings, metrics: M, aspects: group(M) };
 }
+
+// Ranking ladder, loosely modelled on the community "PSL" tiers. The tier only reflects how closely the measured
+// proportions match the reference ranges; it says nothing about attractiveness or worth.
+export const TIERS = [
+  { key: 'sub5', min: 0 }, { key: 'ltn', min: 40 }, { key: 'mtn', min: 55 }, { key: 'htn', min: 68 },
+  { key: 'chadlite', min: 78 }, { key: 'chad', min: 86 }, { key: 'gigachad', min: 93 },
+];
+export function tierIndex(score) {
+  let idx = 0;
+  TIERS.forEach((tier, i) => { if (score >= tier.min) idx = i; });
+  return idx;
+}
+export const overallScore = (scores) => Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);

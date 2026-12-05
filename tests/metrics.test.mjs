@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { analyzeFront, analyzeProfile, scoreRange } from '../js/metrics.js';
+import { analyzeFront, analyzeProfile, scoreRange, tierIndex, TIERS, overallScore } from '../js/metrics.js';
 
 const S = 1000; // image is 1000x1000 px
 // Image-left half of a symmetric face (px, midline x=500). Right half is mirrored.
@@ -87,3 +87,15 @@ const frontalAsProfile = analyzeProfile(toLms(face()), S, S);
 assert.equal(frontalAsProfile.warnings.length, 1);
 
 console.log('metrics tests passed');
+
+// Ranking ladder boundaries.
+assert.equal(TIERS[tierIndex(0)].key, 'sub5');
+assert.equal(TIERS[tierIndex(39)].key, 'sub5');
+assert.equal(TIERS[tierIndex(40)].key, 'ltn');
+assert.equal(TIERS[tierIndex(67)].key, 'mtn');
+assert.equal(TIERS[tierIndex(68)].key, 'htn');
+assert.equal(TIERS[tierIndex(85)].key, 'chadlite');
+assert.equal(TIERS[tierIndex(92)].key, 'chad');
+assert.equal(TIERS[tierIndex(100)].key, 'gigachad');
+assert.equal(overallScore([60, 70, 81]), 70);
+console.log('ranking tests passed');

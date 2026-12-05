@@ -2,6 +2,7 @@
 import { Vault } from './vault.js';
 import { AppError } from './errors.js';
 import { t, errorText, getLang } from './i18n.js';
+import { TIERS, tierIndex, overallScore } from './metrics.js';
 
 const $ = (id) => document.getElementById(id);
 const IDLE_MS = 5 * 60 * 1000;
@@ -74,6 +75,14 @@ export function initVaultUI({ face, showAnalyze, showVault }) {
       const title = document.createElement('strong');
       title.textContent = titleText;
       body.append(title);
+      const known = Object.values(it.scores);
+      if (known.length) {
+        const ti = tierIndex(overallScore(known));
+        const chip = document.createElement('span');
+        chip.className = `tier t-${ti}`;
+        chip.textContent = `${t('tier.title')}: ${t(`tier.${TIERS[ti].key}`)}`;
+        body.append(chip);
+      }
       for (const key of AREA_KEYS) {
         if (it.scores[key] === undefined) continue;
         const line = document.createElement('div');

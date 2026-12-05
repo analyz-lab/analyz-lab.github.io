@@ -106,6 +106,17 @@ export function createOverlay(canvas) {
     }
 
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // the face points appear as the scan line passes them, then settle into a faint net
+    if (clock < SCAN_MS + 1400) {
+      const sweepY = clock < SCAN_MS ? canvas.height * ease(clock / SCAN_MS) : canvas.height;
+      const fade = clock < SCAN_MS ? 1 : 1 - (clock - SCAN_MS) / 1400;
+      ctx.fillStyle = `rgba(150,245,255,${0.85 * fade})`;
+      for (let i = 0; i < 468; i++) {
+        const [px, py] = P(i);
+        if (py > sweepY || px < 0 || py < 0 || px > canvas.width || py > canvas.height) continue;
+        ctx.beginPath(); ctx.arc(px, py, 1.7 * sc, 0, 7); ctx.fill();
+      }
+    }
     if (area === 'overview' && window.FACEMESH_TESSELATION) {
       ctx.strokeStyle = `rgba(150,235,255,${0.12 * clamp01((clock - SCAN_MS) / 2200)})`;
       ctx.lineWidth = 0.7 * sc;
@@ -130,8 +141,38 @@ export function createOverlay(canvas) {
       ctx.stroke();
       ctx.restore();
     });
-    if (area === 'overview') return;
+    if (area !== 'overview') paintMetrics(ctx, clock, activeId, P, sc);
+    paintCaption(ctx, clock, sc);
+  }
 
+  // What the analysis is doing right now, as a small caption with step dots at the bottom of the photo.
+  function paintCaption(ctx, clock, sc) {
+    if (!Number.isFinite(clock) || !current.caption) return;
+    const { metrics } = current;
+    const steps = ['scan', 'outline', ...(metrics.length ? ['measure'] : []), 'score'];
+    let key = 'score', params = {};
+    if (clock < SCAN_MS) key = 'scan';
+    else if (clock < outlinesEnd()) { key = 'outline'; params = { i: Math.min(names().length, Math.floor((clock - SCAN_MS) / OUTLINE_GAP) + 1), n: names().length }; }
+    else if (metrics.length && clock < metricStart(metrics.length - 1) + METRIC_MS) {
+      key = 'measure';
+      let j = 0; metrics.forEach((_, idx) => { if (clock >= metricStart(idx)) j = idx; });
+      params = { name: current.metricName(metrics[j]) };
+    }
+    const n = steps.length, i = steps.indexOf(key) + 1;
+    const text = current.caption(key, { ...params, i: params.i ?? i, n: params.n ?? n }), stepText = current.caption('step', { i, n });
+    ctx.save();
+    ctx.font = `600 ${14 * sc}px system-ui, sans-serif`; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    const pad = 12 * sc, h = 46 * sc, w = Math.min(canvas.width - 24 * sc, Math.max(ctx.measureText(text).width, ctx.measureText(stepText).width) + pad * 2 + n * 12 * sc);
+    const x = 12 * sc, y = canvas.height - h - 12 * sc;
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 12 * sc); ctx.fillStyle = 'rgba(8,14,22,0.78)'; ctx.fill();
+    ctx.fillStyle = '#e8f6ff'; ctx.fillText(text, x + pad, y + h * 0.35, w - pad * 2);
+    ctx.font = `500 ${11.5 * sc}px system-ui, sans-serif`; ctx.fillStyle = 'rgba(160,255,238,0.85)'; ctx.fillText(stepText, x + pad, y + h * 0.72, w - pad * 2);
+    for (let d = 0; d < n; d++) { ctx.beginPath(); ctx.arc(x + w - pad - (n - 1 - d) * 12 * sc, y + h / 2, 3.4 * sc, 0, 7); ctx.fillStyle = d < i ? '#35e0c0' : 'rgba(150,170,190,0.45)'; ctx.fill(); }
+    ctx.restore();
+  }
+
+  function paintMetrics(ctx, clock, activeId, P, sc) {
+    const { metrics, label } = current;
     // measured lines, one measurement at a time; with a hovered one, the others fade back
     const badges = [];
     metrics.forEach((m, idx) => {
