@@ -1,6 +1,7 @@
 // Face analyzer screen: load photos, detect landmarks, show per-area measurements and the 3D face.
 import { analyzeFront, analyzeProfile, TIERS, tierIndex, overall as overall_ } from './metrics.js';
 import { TIPS, GENERAL_TIPS } from './tips.js';
+import { isLowRes, upscaleBlob } from './upscale.js';
 import { createOverlay } from './overlay.js';
 import { AppError } from './errors.js';
 import { countUp } from './polish.js';
@@ -81,8 +82,9 @@ async function loadCanvas(blob) {
   const g = c.getContext('2d');
   g.imageSmoothingQuality = 'high';
   g.drawImage(bmp, 0, 0, c.width, c.height);
+  const size = { width: bmp.width, height: bmp.height };
   bmp.close();
-  return c;
+  return { canvas: c, size };
 }
 
 const fmt = (m) => `${formatNumber(m.value, m.unit === 'ratio' ? 2 : 1)}${unitText(m.unit)}`;
@@ -93,7 +95,7 @@ const warningText = (w) => t(w.key, w.params);
 export function initFace({ onSave, paywall }) {
   const ui = {
     status: $('status'), results: $('results'), tabs: $('face-tabs'), aspectView: $('aspect-view'),
-    overlay: $('overlay'), info: $('aspect-info'), save: $('save-btn'), saveMsg: $('save-msg'),
+    overlay: $('overlay'), info: $('aspect-info'), quality: $('quality'), save: $('save-btn'), saveMsg: $('save-msg'),
   };
   const state = { front: null, profile: null };
   const overlay = createOverlay(ui.overlay);
@@ -106,15 +108,17 @@ export function initFace({ onSave, paywall }) {
   const setStatus = (fn, cls = '') => { statusFn = fn; statusClass = cls; renderStatus(); };
   const renderStatus = () => { ui.status.textContent = statusFn(); ui.status.className = `status ${statusClass}`; };
 
-  async function analyze(kind, blob, fromVault) {
+  // `rescan` is an upscaled version of a photo that was already analysed: it is not a new scan for the free trial.
+  async function analyze(kind, blob, fromVault, rescan = false) {
     setStatus(() => t('status.analyzing'), 'busy');
     try {
-      if (!fromVault && kind === 'front') await paywall.beforeScan();
-      const canvas = await loadCanvas(blob);
+      const metered = !fromVault && !rescan && kind === 'front';
+      if (metered) await paywall.beforeScan();
+      const { canvas, size } = await loadCanvas(blob);
       const lms = await detect(canvas);
       const result = kind === 'front' ? analyzeFront(lms, canvas.width, canvas.height) : analyzeProfile(lms, canvas.width, canvas.height);
-      state[kind] = { id: nextId++, canvas, lms, result, fromVault, saved: fromVault };
-      if (!fromVault && kind === 'front') paywall.countScan();
+      state[kind] = { id: nextId++, canvas, blob, size, lms, result, fromVault, saved: fromVault && !rescan };
+      if (metered) paywall.countScan();
       setStatus(() => result.warnings.map(warningText).join(' '), result.warnings.length ? 'warn' : '');
       if (kind === 'front' && tab === 'profile' && !state.profile) tab = 'overview';
       refresh();
@@ -131,7 +135,39 @@ export function initFace({ onSave, paywall }) {
     render();
   }
 
+  // Photos in low resolution are offered an upscale. The enlarged photo replaces the old one and is analysed again.
+  async function upscale(kind) {
+    const s = state[kind];
+    setStatus(() => t('upscale.busy'), 'busy');
+    try {
+      const up = await upscaleBlob(s.blob);
+      await analyze(kind, up.blob, s.fromVault, true);
+      const warnings = state[kind].result.warnings.map(warningText).join(' ');
+      setStatus(() => `${t('upscale.done', { w: up.width, h: up.height })} ${warnings}`.trim(), warnings ? 'warn' : '');
+    } catch (e) {
+      setStatus(() => errorText(e), 'error');
+    }
+  }
+
+  function renderQuality() {
+    ui.quality.replaceChildren();
+    for (const kind of ['front', 'profile']) {
+      const s = state[kind];
+      if (!s || !isLowRes(s.size.width, s.size.height)) continue;
+      const row = document.createElement('div');
+      row.className = 'quality-row';
+      const text = document.createElement('div');
+      text.append(textEl('b', '', t('upscale.low', { photo: t(`photo.${kind}`), w: s.size.width, h: s.size.height })), textEl('span', 'muted fine', ` ${t('upscale.note')}`));
+      const btn = textEl('button', 'upscale-btn', t('upscale.btn'));
+      btn.addEventListener('click', () => upscale(kind));
+      row.append(text, btn);
+      ui.quality.append(row);
+    }
+    ui.quality.hidden = !ui.quality.children.length;
+  }
+
   function render() {
+    renderQuality();
     ui.tabs.setAttribute('role', 'tablist');
     for (const b of ui.tabs.querySelectorAll('button')) { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(b.dataset.tab === tab)); }
     renderAspect();

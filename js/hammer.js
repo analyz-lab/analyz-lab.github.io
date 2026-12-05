@@ -108,7 +108,7 @@ export function initHammer({ track, host }) {
 
   function draw() {
     etching.setProgress(Math.min(1, Math.max(0, (current - 0.12) / 0.66)));
-    key.intensity = 260 - 80 * current; // the room dims a little as the words appear
+    key.intensity = 260 - 175 * current; // the room dims as the words appear, until it matches the dark wall of the page
     pivot.rotation.y = current * TURNS * Math.PI * 2;
     pivot.rotation.z = 0.5 - current * 0.9;
     pivot.rotation.x = Math.sin(current * Math.PI) * 0.35;

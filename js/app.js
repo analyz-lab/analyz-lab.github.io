@@ -1,6 +1,7 @@
 import { initFace } from './face.js';
 import { initVaultUI } from './vault-ui.js';
 import { initHammer } from './hammer.js';
+import { initWall } from './wall.js';
 import { applyStatic, setLang } from './i18n.js';
 import { initLegal } from './legal.js';
 import { initPolish } from './polish.js';
@@ -60,4 +61,5 @@ addEventListener('scroll', fade, { passive: true });
 addEventListener('resize', fade);
 fade();
 $('brand').addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+initWall($('wall'));
 initHammer({ track: intro, host: $('hammer') });

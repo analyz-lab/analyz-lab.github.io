@@ -115,6 +115,13 @@ const TEXT = {
     'tip.gen.2': 'Fix your skin: gentle cleanser, moisturiser, sunscreen of SPF 30 or higher every day. See a dermatologist for acne or scars.',
     'tip.gen.3': 'Sleep well, drink water, limit sugar and do not smoke. These show in the face within weeks.',
     'tip.gen.4': 'Get a haircut and grooming that suit your face shape. A good barber is cheap and works at once.',
+    'photo.front': 'Front photo',
+    'photo.profile': 'Side photo',
+    'upscale.low': '{photo}: {w}×{h} px is low resolution.',
+    'upscale.note': 'Upscaling enlarges and sharpens it, which can make the measurement steadier. It cannot add detail that is not in the photo.',
+    'upscale.btn': 'Upscale photo',
+    'upscale.busy': 'Upscaling photo…',
+    'upscale.done': 'Upscaled to {w}×{h} px and analysed again.',
   },
   de: {
     'app.title': 'Gesichts-Labor',
@@ -225,6 +232,13 @@ const TEXT = {
     'tip.gen.2': 'Kümmere dich um deine Haut: milder Reiniger, Feuchtigkeitscreme, jeden Tag Sonnenschutz ab LSF 30. Bei Akne oder Narben geh zur Hautärztin oder zum Hautarzt.',
     'tip.gen.3': 'Schlafe gut, trinke Wasser, iss weniger Zucker und rauche nicht. Das sieht man im Gesicht schon nach Wochen.',
     'tip.gen.4': 'Hol dir einen Haarschnitt und eine Pflege, die zu deiner Gesichtsform passen. Ein guter Barbier ist günstig und wirkt sofort.',
+    'photo.front': 'Frontfoto',
+    'photo.profile': 'Seitenfoto',
+    'upscale.low': '{photo}: {w}×{h} px ist eine niedrige Auflösung.',
+    'upscale.note': 'Das Hochskalieren vergrößert und schärft es, was die Messung stabiler machen kann. Es kann keine Details hinzufügen, die nicht im Foto sind.',
+    'upscale.btn': 'Foto hochskalieren',
+    'upscale.busy': 'Foto wird hochskaliert…',
+    'upscale.done': 'Auf {w}×{h} px hochskaliert und erneut analysiert.',
   },
 };
 

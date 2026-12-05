@@ -60,6 +60,9 @@ numbers. Side-profile landmarks are less reliable than front ones.
     js/metrics.js                      all face measurements and scores (pure functions)
     js/i18n.js                         English and German texts, number formats, error texts
     js/face.js                         face screen
+    js/wall.js                         the painted drywall behind the whole page (shared with the 3D wall in textures.js)
+    js/etch.js                         the words cut into the wall as you scroll
+    js/upscale.js                      Lanczos upscaling and sharpening for low-resolution photos (tested in tests/upscale.test.mjs)
     js/hammer.js                       the scroll intro: drywall wall, lights and shadows, loads assets/hammer.glb
     tools/build_hammer.py              builds assets/hammer.glb in Blender (pip install bpy; python3 tools/build_hammer.py assets/hammer.glb)
     js/vault.js, js/vault-ui.js        encrypted storage and its screen

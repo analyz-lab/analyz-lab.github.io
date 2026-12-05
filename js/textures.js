@@ -105,10 +105,18 @@ function paintWall(ctx, S, mode, seed) {
   grain(ctx, S, S, color ? 10 : 22, rand);
 }
 
+// The painted wall is drawn once and shared: it is the texture of the 3D wall and the background of the whole page.
+let wallMemo = null;
+export function wallCanvas() {
+  if (!wallMemo) {
+    wallMemo = canvas(2048, 2048);
+    paintWall(wallMemo.getContext('2d', { willReadFrequently: true }), 2048, 'color', 11);
+  }
+  return wallMemo;
+}
+
 export function drywall() {
-  const S = 2048;
-  const map = canvas(S, S), bump = canvas(S, S);
-  paintWall(map.getContext('2d', { willReadFrequently: true }), S, 'color', 11);
+  const S = 2048, bump = canvas(S, S);
   paintWall(bump.getContext('2d', { willReadFrequently: true }), S, 'bump', 11);
-  return { map: texture(map, true), bumpMap: texture(bump, false) };
+  return { map: texture(wallCanvas(), true), bumpMap: texture(bump, false) };
 }
