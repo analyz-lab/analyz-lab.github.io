@@ -60,7 +60,8 @@ numbers. Side-profile landmarks are less reliable than front ones.
     js/metrics.js                      all face measurements and scores (pure functions)
     js/i18n.js                         English and German texts, number formats, error texts
     js/face.js                         face screen
-    js/hammer.js                       the 3D hammer in the scroll intro (three.js, procedural)
+    js/hammer.js                       the scroll intro: drywall wall, lights and shadows, loads assets/hammer.glb
+    tools/build_hammer.py              builds assets/hammer.glb in Blender (pip install bpy; python3 tools/build_hammer.py assets/hammer.glb)
     js/vault.js, js/vault-ui.js        encrypted storage and its screen
     vendor/                            three.js (MIT) and Google MediaPipe Face Mesh (Apache-2.0), unmodified
     robots.txt, .nojekyll, _headers    hosting files

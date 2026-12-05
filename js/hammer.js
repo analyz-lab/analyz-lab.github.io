@@ -1,74 +1,10 @@
 // A procedural hammer that spins as the page scrolls. The scroll position is the only input: no autoplay, no timers.
 import * as THREE from '../vendor/three.module.min.js';
+import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import * as textures from './textures.js';
 
 const TURNS = 2.5;      // full turns over the whole intro
 const EASE = 12;        // per second: higher follows the scroll more tightly
-
-const lathe = (pts, seg = 72) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
-
-// A tubular-steel claw hammer: forged head (round face, octagonal neck, split claw), chrome tube, perforated rubber grip.
-function buildHammer() {
-  const steelMap = textures.steel();
-  steelMap.repeat.set(1, 3);
-  const forged = new THREE.MeshPhysicalMaterial({ color: 0x8b9094, metalness: 1, roughness: 0.5, roughnessMap: steelMap, envMapIntensity: 1.1 });
-  const faceted = forged.clone(); faceted.flatShading = true;
-  const polished = new THREE.MeshPhysicalMaterial({ color: 0xc4cad1, metalness: 1, roughness: 0.25 });
-  const chrome = new THREE.MeshPhysicalMaterial({ color: 0xf2f5f8, metalness: 1, roughness: 0.07, envMapIntensity: 1.4 });
-  const dots = textures.grip();
-  const rubber = new THREE.MeshStandardMaterial({ map: dots.map, bumpMap: dots.bumpMap, bumpScale: 3, color: 0xffffff, roughness: 0.55, metalness: 0 });
-
-  const g = new THREE.Group();
-  const add = (geo, mat, parent = g) => { const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
-
-  // Chrome tube and the rubber grip over its lower part.
-  const tube = add(new THREE.CylinderGeometry(0.038, 0.038, 0.62, 40), chrome); tube.position.y = 0.24;
-  for (const y of [0.545, 0.525]) { const ring = add(new THREE.CylinderGeometry(0.056, 0.056, 0.016, 40), chrome); ring.position.y = y; }
-  const profile = [];
-  const top = -0.06, len = 0.66;
-  profile.push([0.0005, top + 0.004]);
-  for (let i = 0; i <= 40; i++) {
-    const t = i / 40, y = top - t * len;
-    const swell = 0.056 + 0.02 * Math.pow(t, 0.7) - 0.005 * Math.pow(t, 6);
-    const lip = i < 3 ? 0.014 * (i / 3) - 0.014 : 0; // rounded top edge
-    profile.push([swell + lip, y]);
-  }
-  for (let i = 1; i <= 8; i++) { const a = (i / 8) * Math.PI / 2; profile.push([0.0715 * Math.cos(a), top - len - 0.02 * Math.sin(a)]); } // rounded end cap
-  const gripGeo = lathe(profile); gripGeo.scale(1, 1, 0.86); gripGeo.computeVertexNormals();
-  add(gripGeo, rubber);
-
-  // Head (axis along X, centre at y = 0.72).
-  const head = new THREE.Group(); head.position.y = 0.72; g.add(head);
-  const mass = lathe([[0.001, -0.14], [0.1, -0.14], [0.14, -0.12], [0.172, -0.06], [0.182, 0.02], [0.176, 0.1], [0.168, 0.12], [0.001, 0.12]], 64);
-  mass.rotateZ(-Math.PI / 2); add(mass, forged, head);
-  const neck = new THREE.CylinderGeometry(0.152, 0.176, 0.13, 8, 1); neck.rotateY(Math.PI / 8); neck.rotateZ(-Math.PI / 2);
-  add(neck, faceted, head).position.x = 0.17;
-  const faceGeo = lathe([[0.001, 0.226], [0.124, 0.226], [0.14, 0.24], [0.15, 0.265], [0.152, 0.3], [0.146, 0.322], [0.124, 0.338], [0.07, 0.344], [0.001, 0.346]], 80);
-  faceGeo.rotateZ(-Math.PI / 2); add(faceGeo, forged, head);
-  const faceRing = add(new THREE.CylinderGeometry(0.118, 0.118, 0.004, 64), polished, head);
-  faceRing.rotation.z = -Math.PI / 2; faceRing.position.x = 0.345;
-
-  // Claw: two curved, tapering prongs with a slot between them; the tips hook toward the handle.
-  const sh = new THREE.Shape();
-  sh.moveTo(-0.08, 0.17);
-  sh.quadraticCurveTo(-0.5, 0.17, -0.52, -0.14);
-  sh.lineTo(-0.465, -0.15);
-  sh.quadraticCurveTo(-0.4, 0.06, -0.08, -0.16);
-  sh.closePath();
-  for (const zc of [-0.062, 0.062]) {
-    const prong = new THREE.ExtrudeGeometry(sh, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 3, curveSegments: 48 });
-    prong.translate(0, 0, -0.045);
-    const pos = prong.attributes.position;
-    for (let i = 0; i < pos.count; i++) { // taper the width toward the tips
-      const t = Math.min(1, Math.max(0, (-pos.getX(i) - 0.08) / 0.44));
-      pos.setZ(i, pos.getZ(i) * (1 - 0.5 * t));
-    }
-    prong.translate(0, 0, zc);
-    prong.computeVertexNormals();
-    add(prong, forged, head);
-  }
-  return g;
-}
 
 // A soft studio environment, so the steel has something to reflect.
 function buildEnvironment(renderer) {
@@ -124,12 +60,20 @@ export function initHammer({ track, host }) {
   scene.add(key, key.target, new THREE.AmbientLight(0xbcc8d8, 0.25));
 
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 50);
-  const hammer = buildHammer();
+  // The hammer is modelled in Blender (tools/build_hammer.py) and loaded as a GLB; centre it on the pivot so it spins about its middle.
+  const hammer = new THREE.Group();
   const pivot = new THREE.Group();
   pivot.add(hammer);
   scene.add(pivot);
-  hammer.scale.setScalar(1.3);
-  hammer.position.y = -0.1; // centre the model's mass on the pivot
+  new GLTFLoader().loadAsync('assets/hammer.glb').then((gltf) => {
+    const model = gltf.scene;
+    model.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+    const box = new THREE.Box3().setFromObject(model);
+    model.position.sub(box.getCenter(new THREE.Vector3()));
+    hammer.add(model);
+    hammer.scale.setScalar(1.25);
+    draw();
+  });
 
   let target = 0, current = 0, running = false, last = 0;
 

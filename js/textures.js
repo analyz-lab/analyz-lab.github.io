@@ -1,4 +1,4 @@
-// Procedural textures drawn on canvases: drywall, rubber grip and brushed steel. Nothing is loaded from the network.
+// Procedural textures drawn on canvases: drywall. Nothing is loaded from the network.
 import * as THREE from '../vendor/three.module.min.js';
 
 function rng(seed) { // small deterministic generator, so the wall looks the same on every visit
@@ -111,30 +111,4 @@ export function drywall() {
   paintWall(map.getContext('2d', { willReadFrequently: true }), S, 'color', 11);
   paintWall(bump.getContext('2d', { willReadFrequently: true }), S, 'bump', 11);
   return { map: texture(map, true), bumpMap: texture(bump, false) };
-}
-
-// Rubber grip: rows of round perforations. `bumpMap` sinks the holes, `map` darkens them.
-export function grip() {
-  const w = 512, h = 1024, rand = rng(21);
-  const map = canvas(w, h), bump = canvas(w, h);
-  const m = map.getContext('2d', { willReadFrequently: true }), b = bump.getContext('2d', { willReadFrequently: true });
-  m.fillStyle = '#26282c'; m.fillRect(0, 0, w, h);
-  b.fillStyle = '#9a9a9a'; b.fillRect(0, 0, w, h);
-  const cols = 11, rows = 22;
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    const x = (c + (r % 2) * 0.5 + 0.5) * (w / cols), y = (r + 0.5) * (h / rows) * 0.94 + h * 0.03;
-    const size = 7 + 4 * Math.sin(r / rows * Math.PI); // holes are largest in the middle of the grip
-    m.fillStyle = '#070809'; m.beginPath(); m.ellipse(x, y, size, size * 0.8, 0, 0, 6.3); m.fill();
-    b.fillStyle = '#050505'; b.beginPath(); b.ellipse(x, y, size, size * 0.8, 0, 0, 6.3); b.fill();
-  }
-  grain(m, w, h, 10, rand); grain(b, w, h, 14, rand);
-  return { map: texture(map, true), bumpMap: texture(bump, false) };
-}
-
-// Machined steel: fine rings (the marks of a lathe) as a roughness variation.
-export function steel() {
-  const w = 256, h = 512, c = canvas(w, h), ctx = c.getContext('2d', { willReadFrequently: true }), rand = rng(9);
-  for (let y = 0; y < h; y++) { const v = 140 + rand() * 90; ctx.fillStyle = `rgb(${v | 0},${v | 0},${v | 0})`; ctx.fillRect(0, y, w, 1); }
-  grain(ctx, w, h, 14, rand);
-  return texture(c, false);
 }
