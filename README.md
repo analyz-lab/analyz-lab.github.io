@@ -86,3 +86,6 @@ The "Choose file" button text comes from your browser, not from this site.
 ## Honest limits
 
 A single photo cannot give a perfect 3D scan. The face surface comes from MediaPipe landmark depth; the back of the head is inferred.
+
+## Realistic character (Blender)
+`assets/character.glb` is a muscular, lean character made in Blender (MPFB base body) with underpants, swept-back hair and three swappable faces (Noah, Marcus, Kenji) stored as morph targets. The anatomy view's "Realistic" mode shows it; the hair drifts slowly backwards (`js/character.js`). `vendor/GLTFLoader.js` is the three.js 0.170 loader. X-ray mode still uses the procedural body. Limits: the skin has no photo texture, and the hair is simple ribbon strands.

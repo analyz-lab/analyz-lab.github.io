@@ -5,6 +5,7 @@ import { THREE, SpinView } from './viewer.js';
 import { partLabel } from './i18n.js';
 import { buildSkin } from './body-frame.js';
 import { skinMaterial, addSkinGrain } from './body-sculpt.js';
+import { loadCharacter, FACES } from './character.js';
 import { buildSkeleton } from './body-bones.js';
 import { buildMuscles, fiberTexture } from './body-muscles.js';
 import { buildOrgans } from './body-organs.js';
@@ -54,8 +55,13 @@ export function initAnatomy() {
   let mode = 'real';
   const setSkinMaterial = (mat) => parts.skin.traverse((m) => { if (m.isMesh && !m.userData.keepMaterial) m.material = mat; });
 
+  let character = null;
+  const faceBtns = document.querySelectorAll('#char-face button');
   function apply() {
     const xray = mode === 'xray';
+    parts.skin.visible = xray || !character; // the realistic view shows the Blender character instead of the procedural skin
+    if (character) character.group.visible = !xray;
+    faceBtns.forEach((b) => { b.disabled = xray || !character; });
     setSkinMaterial(xray ? parts.skinXray : parts.skinReal);
     parts.skin.traverse((m) => { if (m.userData.realOnly) m.visible = !xray; });
     for (const name of LAYERS) {
@@ -80,6 +86,15 @@ export function initAnatomy() {
     if (f === 'head') view.focus(1.64, 0.55);
   });
   apply();
+  faceBtns.forEach((b) => b.addEventListener('click', () => {
+    if (!character) throw new Error('The character has not loaded yet');
+    character.setFace(b.dataset.face);
+    faceBtns.forEach((o) => o.classList.toggle('active', o === b));
+  }));
+  loadCharacter().then((c) => {
+    character = c; c.group.position.y = -0.9; view.pivot.add(c.group); view.onFrame = (dt) => c.update(dt);
+    faceBtns[0].classList.add('active'); apply();
+  });
 
   // Hover: show the name of the front-most visible part under the pointer.
   const ray = new THREE.Raycaster();
