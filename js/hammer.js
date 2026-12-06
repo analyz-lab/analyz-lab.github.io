@@ -89,7 +89,7 @@ export function initHammer({ track, host }) {
     camera.aspect = w / h;
     // Keep the whole hammer in view on tall (phone) and wide screens.
     const dist = camera.aspect < 0.8 ? 7.4 : 5.6;
-    pivot.position.x = camera.aspect > 1.1 ? 0.95 : 0; // wide screens: hammer to the right, text on the left
+    pivot.position.x = camera.aspect > 1.1 ? 1.25 : 0; // wide screens: hammer to the right, text on the left
     camera.position.set(0, 0.2, dist);
     const wallDist = dist - wall.position.z;
     const visibleH = 2 * wallDist * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
