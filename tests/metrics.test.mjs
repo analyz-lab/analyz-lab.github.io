@@ -100,10 +100,10 @@ assert.equal(tier(75), 'chad'); assert.equal(tier(80), 'chad'); assert.equal(tie
 assert.equal(tier(100), 'adamlite', 'True Adam can never be reached, even with a perfect score');
 assert.equal(TIERS.at(-1).key, 'trueadam');
 
-// Overall score: harsh power curve.
+// Overall score: mild power curve.
 const flat = (v) => ({ symmetry: v, proportions: v, eyes: v, brows: v, nose: v, mouth: v, jaw: v, profile: v });
-assert.equal(overallScore(flat(75)), 49);
-assert.equal(overallScore(flat(90)), 77);
+assert.equal(overallScore(flat(75)), 65);
+assert.equal(overallScore(flat(90)), 85);
 assert.equal(overallScore(flat(100)), 100);
 // A weak jaw or eye area caps the result; other weak areas do not.
 assert.equal(overallScore({ ...flat(95), jaw: 30 }), 54, 'a ruined jaw keeps the result at MTN');

@@ -239,8 +239,8 @@ export function tierIndex(score) {
 }
 
 // The overall score is the mean of the aspects raised to a power, so the top of the ladder is hard to reach:
-// a mean of 75 gives 49, a mean of 90 gives 77, and only a mean of 95 or more reaches the Adamlite range.
-const OVERALL_POWER = 2.5;
+// a mean of 75 gives 65, a mean of 90 gives 85, and a mean of 80 gives 72. The area scores are already strict, so the curve is mild.
+const OVERALL_POWER = 1.5;
 // A weak jaw or eye area holds the whole result back: the weaker the area, the lower the highest score that is possible.
 // "below" is the aspect score, "cap" the highest overall score allowed.
 const GATED_ASPECTS = ['jaw', 'eyes'];
