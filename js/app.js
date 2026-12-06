@@ -1,6 +1,7 @@
 import { initFace } from './face.js';
 import { initVaultUI } from './vault-ui.js';
 import { initHammer } from './hammer.js';
+import { initRanking } from './ranking.js';
 import { initWall } from './wall.js';
 import { applyStatic, setLang } from './i18n.js';
 import { initLegal } from './legal.js';
@@ -25,7 +26,8 @@ function showMode(mode) {
   $('face').classList.toggle('vault-mode', mode === 'vault');
   $('mode-analyze').hidden = mode !== 'analyze';
   $('mode-vault').hidden = mode !== 'vault';
-  enter($(mode === 'analyze' ? 'mode-analyze' : 'mode-vault'));
+  $('mode-ranking').hidden = mode !== 'ranking';
+  enter($(`mode-${mode}`));
 }
 
 applyStatic();
@@ -38,9 +40,11 @@ $('lang').addEventListener('click', (e) => {
 });
 
 let vaultUI = null;
-const face = initFace({ onSave: (items) => vaultUI.save(items), paywall });
+const ranking = initRanking();
+const face = initFace({ onSave: (items) => vaultUI.save(items), onAnalyzed: (scores) => ranking.add(scores), paywall });
 vaultUI = initVaultUI({ face, showAnalyze: () => showMode('analyze'), showVault: () => showMode('vault') });
 vaultUI.show();
+ranking.render();
 
 $('face-modes').addEventListener('click', (e) => {
   const m = e.target.closest('button')?.dataset.mode;

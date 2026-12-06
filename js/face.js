@@ -92,7 +92,7 @@ const fmt = (m) => `${formatNumber(m.value, m.unit === 'ratio' ? 2 : 1)}${unitTe
 export const band = (s) => (s >= 90 ? 'great' : s >= 70 ? 'good' : s >= 40 ? 'ok' : 'low');
 const warningText = (w) => t(w.key, w.params);
 
-export function initFace({ onSave, paywall }) {
+export function initFace({ onSave, onAnalyzed, paywall }) {
   const ui = {
     status: $('status'), results: $('results'), tabs: $('face-tabs'), aspectView: $('aspect-view'),
     overlay: $('overlay'), info: $('aspect-info'), quality: $('quality'), save: $('save-btn'), saveMsg: $('save-msg'),
@@ -119,6 +119,7 @@ export function initFace({ onSave, paywall }) {
       const result = kind === 'front' ? analyzeFront(lms, canvas.width, canvas.height) : analyzeProfile(lms, canvas.width, canvas.height);
       state[kind] = { id: nextId++, canvas, blob, size, lms, result, fromVault, saved: fromVault && !rescan };
       if (metered) paywall.countScan();
+      if (kind === 'front' && !fromVault && !rescan) onAnalyzed(Object.fromEntries(Object.entries(result.aspects).map(([k, a]) => [k, a.score])));
       setStatus(() => result.warnings.map(warningText).join(' '), result.warnings.length ? 'warn' : '');
       if (kind === 'front' && tab === 'profile' && !state.profile) tab = 'overview';
       refresh();

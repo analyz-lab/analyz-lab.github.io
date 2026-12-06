@@ -50,6 +50,7 @@
   <nav class="subnav" id="face-modes">
     <button data-mode="analyze" class="active" data-i18n="mode.analyze"></button>
     <button data-mode="vault"><span data-i18n="mode.vault"></span> <span id="vault-badge" class="badge"></span></button>
+    <button data-mode="ranking" data-i18n="mode.ranking"></button>
   </nav>
 
   <div id="mode-analyze">
@@ -94,6 +95,16 @@
         <div id="aspect-info"></div>
       </div>
       <p class="muted fine" data-i18n="scores.note"></p>
+    </div>
+  </div>
+
+  <div id="mode-ranking" hidden>
+    <div class="panel">
+      <h2 data-i18n="ranking.title"></h2>
+      <p class="muted" data-i18n="ranking.note"></p>
+      <ol id="ranking-list" class="rank-list"></ol>
+      <p id="ranking-empty" class="muted" data-i18n="ranking.empty"></p>
+      <button id="ranking-clear" class="danger" hidden data-i18n="ranking.clear"></button>
     </div>
   </div>
 
