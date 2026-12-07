@@ -72,13 +72,18 @@ export function initPaywall() {
       msg.textContent = err instanceof AppError ? errorText(err) : t('err.unexpected', { message: err.message }); msg.className = 'status error';
     }
   });
+  // True when the password is right; then admin access (the Max plan) is switched on and remembered.
+  async function unlockAdmin(password) {
+    if (!(await verifyAdmin(password, CONFIG.admin))) return false;
+    write(ADMIN_KEY, CONFIG.admin.hash);
+    setPlan('max');
+    return true;
+  }
   $('admin-form').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const ok = await verifyAdmin($('admin-input').value, CONFIG.admin);
+    const ok = await unlockAdmin($('admin-input').value);
     $('admin-input').value = '';
     if (ok) {
-      write(ADMIN_KEY, CONFIG.admin.hash);
-      setPlan('max');
       msg.textContent = t('admin.ok'); msg.className = 'status';
       setTimeout(() => dlg.close(), 900);
     } else {
@@ -109,6 +114,7 @@ export function initPaywall() {
     allows: (feature) => rank(plan) >= rank(CONFIG.features[feature] ?? 'free'),
     planFor: (feature) => CONFIG.features[feature],
     plan: () => plan,
+    unlockAdmin,
     open: () => openDialog(false),
   };
 }

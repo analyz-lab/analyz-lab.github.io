@@ -371,3 +371,5 @@ html.tinted { filter: saturate(var(--vibrancy)); }
 .up-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .up-list li::before { content: '✓'; color: var(--accent); font-weight: 700; margin-right: 8px; }
 @media (max-width: 600px) { .header-left { gap: 8px; } .upgrade-btn { padding: 6px 10px; font-size: 12px; } }
+.up-admin { display: flex; gap: 8px; flex-wrap: wrap; }
+.up-panel h3 { margin: 0; }

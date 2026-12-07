@@ -3,6 +3,7 @@ import { CONFIG } from './config.js';
 import { t } from './i18n.js';
 
 const PLANS = ['free', 'pro', 'max'];
+const TABS = [...PLANS, 'admin'];
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
 
@@ -12,8 +13,8 @@ export function initUpgrade({ paywall }) {
 
   function render() {
     const current = paywall.plan();
-    tabs.replaceChildren(...PLANS.map((name) => {
-      const b = el('button', name === shown ? 'active' : '', t(`plan.${name}`));
+    tabs.replaceChildren(...TABS.map((name) => {
+      const b = el('button', name === shown ? 'active' : '', t(name === 'admin' ? 'admin.title' : `plan.${name}`));
       b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(name === shown));
@@ -21,6 +22,7 @@ export function initUpgrade({ paywall }) {
       return b;
     }));
 
+    if (shown === 'admin') { renderAdmin(); return; }
     const head = el('div', 'up-head');
     head.append(el('h3', '', t(`plan.${shown}`)), el('strong', 'up-price', shown === 'free' ? t('upgrade.free') : CONFIG.plans[shown].price));
     if (shown === current) head.append(el('span', 'tier t-5', t('upgrade.current')));
@@ -41,8 +43,28 @@ export function initUpgrade({ paywall }) {
     panel.append(key);
   }
 
+  // The admin tab only asks for the password; it does not list what it unlocks.
+  function renderAdmin() {
+    const form = el('form', 'up-admin');
+    const input = el('input');
+    input.type = 'password'; input.autocomplete = 'off'; input.required = true; input.placeholder = t('admin.ph');
+    input.setAttribute('aria-label', t('admin.ph'));
+    const note = el('p', 'status');
+    note.setAttribute('role', 'status');
+    form.append(input, el('button', '', t('admin.go')));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ok = await paywall.unlockAdmin(input.value);
+      input.value = '';
+      note.textContent = t(ok ? 'admin.ok' : 'admin.bad');
+      note.className = ok ? 'status' : 'status error';
+    });
+    panel.replaceChildren(el('h3', '', t('admin.title')), form, note);
+    input.focus();
+  }
+
   $('upgrade-btn').addEventListener('click', () => { shown = paywall.plan() === 'pro' ? 'max' : 'pro'; render(); dlg.showModal(); });
   $('upgrade-close').addEventListener('click', () => dlg.close());
   document.addEventListener('languagechange', () => { if (dlg.open) render(); });
-  document.addEventListener('planchange', () => { if (dlg.open) render(); });
+  document.addEventListener('planchange', () => { if (dlg.open && shown !== 'admin') render(); });
 }
