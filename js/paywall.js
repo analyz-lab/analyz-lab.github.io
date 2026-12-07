@@ -89,19 +89,26 @@ export function initPaywall() {
   document.addEventListener('languagechange', () => { renderPlans(); renderNote(); });
   const ready = start();
 
-  const openDialog = () => { msg.textContent = ''; dlg.showModal(); };
+  // `limit` is true when today's scans ran out; otherwise the window is opened to activate a key.
+  const openDialog = (limit = false) => {
+    msg.textContent = '';
+    $('paywall-title').textContent = t(limit ? 'paywall.title' : 'paywall.keytitle');
+    $('paywall-text').hidden = !limit;
+    dlg.showModal();
+  };
   return {
     // Call before an analysis. Throws AppError('trial_over') (and opens the dialog) when today's scans are used up.
     async beforeScan() {
       await ready;
       if (left() > 0) return;
-      openDialog();
+      openDialog(true);
       throw new AppError('trial_over');
     },
     countScan() { if (left() !== Infinity) { write(SCANS_KEY, `${today()}|${used() + 1}`); renderNote(); } },
     // Whether the current plan includes a feature ('ascend', 'upscale', 'ranking').
     allows: (feature) => rank(plan) >= rank(CONFIG.features[feature] ?? 'free'),
     planFor: (feature) => CONFIG.features[feature],
-    open: openDialog,
+    plan: () => plan,
+    open: () => openDialog(false),
   };
 }

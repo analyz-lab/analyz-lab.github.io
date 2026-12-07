@@ -4,6 +4,7 @@ import { initHammer } from './hammer.js';
 import { initRanking } from './ranking.js';
 import { initSettings } from './settings.js';
 import { initOutro } from './outro.js';
+import { initUpgrade } from './upgrade.js';
 import { initWall } from './wall.js';
 import { applyStatic, setLang } from './i18n.js';
 import { initLegal } from './legal.js';
@@ -37,6 +38,7 @@ initSettings();
 initLegal();
 initPolish();
 const paywall = initPaywall();
+initUpgrade({ paywall });
 $('lang').addEventListener('click', (e) => {
   const l = e.target.closest('button')?.dataset.lang;
   if (l) setLang(l);

@@ -357,3 +357,17 @@ html.tinted { filter: saturate(var(--vibrancy)); }
 #outro { height: 300vh; position: relative; z-index: 1; }
 .outro-scene { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent, #000 18%); mask-image: linear-gradient(transparent, #000 18%); }
 .outro-scene canvas { width: 100%; height: 100%; display: block; }
+
+/* upgrade */
+.header-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.upgrade-btn { padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 14px; white-space: nowrap; color: #0c1412; border-color: transparent;
+  background: linear-gradient(135deg, #7ff0dc, var(--accent)); box-shadow: 0 0 18px rgba(53, 224, 192, .35), var(--lift-1); }
+.upgrade-btn:hover { box-shadow: 0 0 26px rgba(53, 224, 192, .55), var(--lift-1); transform: translateY(-1px); }
+.up-tabs { display: flex; gap: 6px; margin: 4px 0 14px; }
+.up-panel { min-height: 190px; display: grid; gap: 10px; justify-items: start; align-content: start; margin-bottom: 14px; }
+.up-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.up-head h3 { margin: 0; font-size: 22px; }
+.up-price { color: var(--accent); font-size: 18px; }
+.up-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.up-list li::before { content: '✓'; color: var(--accent); font-weight: 700; margin-right: 8px; }
+@media (max-width: 600px) { .header-left { gap: 8px; } .upgrade-btn { padding: 6px 10px; font-size: 12px; } }

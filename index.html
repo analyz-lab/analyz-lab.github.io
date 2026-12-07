@@ -16,7 +16,10 @@
 <a class="skip" href="#app" data-i18n="skip"></a>
 <canvas id="wall" class="wall" aria-hidden="true"></canvas>
 <header>
-  <h1><button id="brand" type="button" data-i18n="app.title"></button></h1>
+  <div class="header-left">
+    <h1><button id="brand" type="button" data-i18n="app.title"></button></h1>
+    <button id="upgrade-btn" class="upgrade-btn" type="button" data-i18n="upgrade.btn"></button>
+  </div>
   <div class="header-right">
     <div class="seg" id="lang">
       <button data-lang="en" aria-label="English">EN</button>
@@ -191,7 +194,7 @@
 </dialog>
 <dialog id="paywall" aria-labelledby="paywall-title">
   <h2 id="paywall-title" data-i18n="paywall.title"></h2>
-  <p data-i18n="paywall.text"></p>
+  <p id="paywall-text" data-i18n="paywall.text"></p>
   <div id="plan-list" class="plan-list"></div>
   <h3 data-i18n="paywall.have"></h3>
   <form id="license-form">
@@ -205,6 +208,12 @@
   </form>
   <p id="license-msg" class="status" role="status"></p>
   <button id="paywall-close" type="button" data-i18n="paywall.close"></button>
+</dialog>
+<dialog id="upgrade" aria-labelledby="upgrade-title">
+  <h2 id="upgrade-title" data-i18n="upgrade.title"></h2>
+  <nav id="upgrade-tabs" class="seg up-tabs" role="tablist"></nav>
+  <div id="upgrade-panel" class="up-panel" role="tabpanel"></div>
+  <button id="upgrade-close" type="button" data-i18n="paywall.close"></button>
 </dialog>
 <dialog id="settings" aria-labelledby="settings-title">
   <h2 id="settings-title" data-i18n="settings.title"></h2>
