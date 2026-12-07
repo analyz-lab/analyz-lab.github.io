@@ -10,6 +10,7 @@ const SCANS_KEY = 'scans-v1', LICENSE_KEY = 'license-v1', ADMIN_KEY = 'admin-v1'
 const $ = (id) => document.getElementById(id);
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* not persisted */ } };
+const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
 const rank = (plan) => PLAN_ORDER.indexOf(plan);
 
 export function initPaywall() {
@@ -34,12 +35,15 @@ export function initPaywall() {
       const what = document.createElement('p');
       what.className = 'muted fine';
       what.textContent = t(`plan.${name}.what`);
-      const buy = document.createElement('a');
-      buy.className = 'go-small';
-      buy.href = CONFIG.plans[name].url;
-      buy.target = '_blank'; buy.rel = 'noopener noreferrer';
-      buy.textContent = t('paywall.buy', { plan: t(`plan.${name}`) });
-      box.append(head, what, buy);
+      box.append(head, what);
+      if (CONFIG.plans[name].url) {
+        const buy = document.createElement('a');
+        buy.className = 'go-small';
+        buy.href = CONFIG.plans[name].url;
+        buy.target = '_blank'; buy.rel = 'noopener noreferrer';
+        buy.textContent = t('paywall.buy', { plan: t(`plan.${name}`) });
+        box.append(buy);
+      } else box.append(el('p', 'muted fine', t('paywall.soon')));
       return box;
     }));
   }
