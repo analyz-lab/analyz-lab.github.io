@@ -311,7 +311,7 @@ main { animation: rise .7s var(--ease) both; }
 .rank-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); }
 .rank-pos { min-width: 36px; font-weight: 700; color: var(--muted); }
 .rank-score { font-size: 22px; min-width: 40px; }
-.rank-row .danger { margin-left: auto; padding: 4px 10px; font-size: 13px; }
+.rank-row .danger { padding: 4px 10px; font-size: 13px; }
 
 /* plans */
 .plan-list { display: grid; gap: 10px; margin: 10px 0; }
@@ -319,3 +319,19 @@ main { animation: rise .7s var(--ease) both; }
 .plan-box p { margin: 0; }
 
 .show-pass { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+
+/* ranking details */
+details.rank-row { display: block; padding: 0; }
+.rank-row summary { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 12px; cursor: pointer; list-style: none; }
+.rank-row summary::-webkit-details-marker { display: none; }
+.rank-row summary::after { content: '▾'; margin-left: auto; color: var(--muted); }
+.rank-row[open] summary::after { content: '▴'; }
+.rank-name { color: var(--muted); }
+.rank-body { display: flex; gap: 16px; flex-wrap: wrap; padding: 4px 12px 14px; }
+.rank-photo { width: 140px; height: auto; max-height: 200px; object-fit: cover; border-radius: 10px; box-shadow: var(--lift-1); }
+.rank-side { flex: 1; min-width: 220px; display: grid; gap: 8px; justify-items: start; }
+.rank-side p { margin: 0; }
+.rank-rename { display: flex; gap: 8px; flex-wrap: wrap; }
+.rank-aspects { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; width: 100%; }
+.rank-aspects li { display: flex; align-items: center; gap: 10px; }
+.rank-aspects li span:first-child { min-width: 110px; }

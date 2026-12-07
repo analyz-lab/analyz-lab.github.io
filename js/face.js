@@ -119,7 +119,7 @@ export function initFace({ onSave, onAnalyzed, paywall }) {
       const result = kind === 'front' ? analyzeFront(lms, canvas.width, canvas.height) : analyzeProfile(lms, canvas.width, canvas.height);
       state[kind] = { id: nextId++, canvas, blob, size, lms, result, fromVault, saved: fromVault && !rescan };
       if (metered) paywall.countScan();
-      if (kind === 'front' && !fromVault && !rescan) onAnalyzed(Object.fromEntries(Object.entries(result.aspects).map(([k, a]) => [k, a.score])));
+      if (kind === 'front' && !fromVault && !rescan) onAnalyzed(Object.fromEntries(Object.entries(result.aspects).map(([k, a]) => [k, a.score])), canvas);
       setStatus(() => result.warnings.map(warningText).join(' '), result.warnings.length ? 'warn' : '');
       if (kind === 'front' && tab === 'profile' && !state.profile) tab = 'overview';
       refresh();
