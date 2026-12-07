@@ -22,6 +22,9 @@
       <button data-lang="en" aria-label="English">EN</button>
       <button data-lang="de" aria-label="Deutsch">DE</button>
     </div>
+    <button id="settings-btn" class="gear" type="button" data-i18n-aria="settings.title">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94a7.07 7.07 0 0 0 .06-.94 7.07 7.07 0 0 0-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.03 7.03 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.66 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.07 7.07 0 0 0-.06.94c0 .32.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.5.38 1.04.7 1.63.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.63-.94l2.39.96c.22.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg>
+    </button>
   </div>
 </header>
 
@@ -196,6 +199,45 @@
   </form>
   <p id="license-msg" class="status" role="status"></p>
   <button id="paywall-close" type="button" data-i18n="paywall.close"></button>
+</dialog>
+<dialog id="settings" aria-labelledby="settings-title">
+  <h2 id="settings-title" data-i18n="settings.title"></h2>
+  <div class="set-row">
+    <label for="set-fps" data-i18n="settings.fps"></label>
+    <select id="set-fps">
+      <option value="30">30</option>
+      <option value="60">60</option>
+      <option value="120">120</option>
+      <option value="0" data-i18n="settings.fps.max"></option>
+    </select>
+  </div>
+  <div class="set-row">
+    <label for="set-vibrancy" data-i18n="settings.vibrancy"></label>
+    <input type="range" id="set-vibrancy" min="0" max="200" step="5">
+    <span id="set-vibrancy-val" class="muted"></span>
+  </div>
+  <label class="set-row set-check"><input type="checkbox" id="set-motion"> <span data-i18n="settings.motion"></span></label>
+  <label class="set-row set-check"><input type="checkbox" id="set-intro"> <span data-i18n="settings.intro"></span></label>
+  <button id="settings-reset" type="button" data-i18n="settings.reset"></button>
+
+  <div class="danger-zone">
+    <h3 data-i18n="settings.delete.title"></h3>
+    <p class="muted fine" data-i18n="settings.delete.p"></p>
+    <button id="delete-start" type="button" class="danger" data-i18n="settings.delete.btn"></button>
+    <div id="delete-step1" class="warn-box" hidden>
+      <p><strong data-i18n="settings.delete.w1t"></strong> <span data-i18n="settings.delete.w1"></span></p>
+      <button id="delete-next" type="button" class="danger" data-i18n="settings.delete.next"></button>
+      <button id="delete-cancel1" type="button" data-i18n="settings.delete.cancel"></button>
+    </div>
+    <div id="delete-step2" class="warn-box" hidden>
+      <p><strong data-i18n="settings.delete.w2t"></strong> <span data-i18n="settings.delete.w2"></span></p>
+      <label id="delete-word-label" for="delete-word"></label>
+      <input type="text" id="delete-word" autocomplete="off" spellcheck="false">
+      <button id="delete-final" type="button" class="danger" disabled data-i18n="settings.delete.final"></button>
+      <button id="delete-cancel2" type="button" data-i18n="settings.delete.cancel"></button>
+    </div>
+  </div>
+  <button id="settings-close" type="button" data-i18n="paywall.close"></button>
 </dialog>
 <div id="wipe" aria-hidden="true"></div>
 <script src="vendor/face_mesh.js"></script>

@@ -5,6 +5,8 @@ import * as textures from './textures.js';
 import { createEtching } from './etch.js';
 
 const TURNS = 2.5;      // full turns over the whole intro
+import { settings } from './settings.js';
+
 const EASE = 12;        // per second: higher follows the scroll more tightly
 
 // A soft studio environment, so the steel has something to reflect.
@@ -85,6 +87,7 @@ export function initHammer({ track, host }) {
 
   function resize() {
     const w = host.clientWidth, h = host.clientHeight;
+    if (!w || !h) return; // intro hidden in the settings
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Keep the whole hammer in view on tall (phone) and wide screens.
@@ -116,9 +119,11 @@ export function initHammer({ track, host }) {
   }
 
   function tick(now) {
+    // Frame-rate cap from the settings (0 = unlimited): skip frames that come too early.
+    if (settings.fps && now - last < 1000 / settings.fps - 1) { requestAnimationFrame(tick); return; }
     const dt = Math.min(0.1, (now - last) / 1000); // frame-rate independent easing
     last = now;
-    current += (target - current) * (1 - Math.exp(-EASE * dt));
+    current += settings.reduceMotion ? target - current : (target - current) * (1 - Math.exp(-EASE * dt));
     if (Math.abs(target - current) < 0.0004) { current = target; running = false; }
     draw();
     if (running) requestAnimationFrame(tick);

@@ -2,6 +2,7 @@ import { initFace } from './face.js';
 import { initVaultUI } from './vault-ui.js';
 import { initHammer } from './hammer.js';
 import { initRanking } from './ranking.js';
+import { initSettings } from './settings.js';
 import { initWall } from './wall.js';
 import { applyStatic, setLang } from './i18n.js';
 import { initLegal } from './legal.js';
@@ -31,6 +32,7 @@ function showMode(mode) {
 }
 
 applyStatic();
+initSettings();
 initLegal();
 initPolish();
 const paywall = initPaywall();
