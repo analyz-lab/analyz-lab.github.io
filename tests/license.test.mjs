@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
 globalThis.crypto ??= webcrypto;
 import { issue } from '../tools/license.mjs';
-import { verifyLicense } from '../js/license.js';
+import { verifyLicense, verifyAdmin } from '../js/license.js';
 
 const pair = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
 const priv = await webcrypto.subtle.exportKey('jwk', pair.privateKey), pub = await webcrypto.subtle.exportKey('jwk', pair.publicKey);
@@ -18,4 +18,8 @@ const forged = Buffer.from(JSON.stringify({ id: 'test', exp: 9999999999 })).toSt
 await assert.rejects(verifyLicense(forged, pub), { code: 'license_invalid' }, 'a changed payload is rejected');
 await assert.rejects(verifyLicense('garbage', pub), { code: 'license_invalid' });
 await assert.rejects(verifyLicense(token, pub, Date.now() / 1000 + 31 * 86400), { code: 'license_expired' }, 'an old key is expired');
+const { CONFIG } = await import('../js/config.js');
+assert.ok(await verifyAdmin('School0479', CONFIG.admin), 'the admin password is accepted');
+assert.ok(!(await verifyAdmin('school0479', CONFIG.admin)), 'a wrong password is rejected');
+assert.ok(!JSON.stringify(CONFIG).includes('School0479'), 'the password itself is not in the config');
 console.log('license tests passed');

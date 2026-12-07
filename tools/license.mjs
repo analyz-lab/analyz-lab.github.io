@@ -1,5 +1,6 @@
 // Owner tool, runs on your own computer (needs Node 18 or newer). Never upload the private key.
 //   node tools/license.mjs keygen               creates license-private.jwk.json and prints the public key for js/config.js
+//   node tools/license.mjs admin-hash "<password>"   prints the admin password hash for js/config.js
 //   node tools/license.mjs issue --days 30      prints a licence key valid for 30 days (optional: --id some-label)
 import fs from 'node:fs';
 import { webcrypto as crypto } from 'node:crypto';
@@ -23,6 +24,13 @@ if (process.argv[1] && process.argv[1].endsWith('license.mjs')) {
     fs.writeFileSync(PRIVATE_FILE, JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey)), { mode: 0o600 });
     console.log(`Private key saved to ${PRIVATE_FILE}. Keep it secret and never commit it.\nPublic key for js/config.js (licensePublicKey):\n`);
     console.log(JSON.stringify(await crypto.subtle.exportKey('jwk', pair.publicKey)));
+  } else if (cmd === 'admin-hash') {
+    const password = rest[0];
+    if (!password || password.length < 12) throw new Error('give a password of at least 12 characters');
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iterations = 200000;
+    const base = await crypto.subtle.importKey('raw', Buffer.from(password), 'PBKDF2', false, ['deriveBits']);
+    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations, hash: 'SHA-256' }, base, 256);
+    console.log(`admin: { salt: '${Buffer.from(salt).toString('hex')}', hash: '${Buffer.from(bits).toString('hex')}', iterations: ${iterations} },`);
   } else if (cmd === 'issue') {
     const days = Number(arg('days', '30'));
     if (!(days > 0)) throw new Error('--days must be a positive number');

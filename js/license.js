@@ -17,3 +17,13 @@ export async function verifyLicense(token, publicJwk, nowSec = Date.now() / 1000
   if (typeof data.exp !== 'number' || data.exp < nowSec) throw new AppError('license_expired');
   return data;
 }
+
+const hex = (buf) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+const unhex = (h) => Uint8Array.from(h.match(/../g), (b) => parseInt(b, 16));
+
+// True when the password matches the salted PBKDF2 hash from js/config.js.
+export async function verifyAdmin(password, { salt, hash, iterations }) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: unhex(salt), iterations, hash: 'SHA-256' }, base, 256);
+  return hex(bits) === hash;
+}
