@@ -10,6 +10,10 @@ const HIDDEN_MS = 60 * 1000;
 const AREA_KEYS = ['symmetry', 'proportions', 'eyes', 'brows', 'nose', 'mouth', 'jaw', 'profile'];
 
 export function initVaultUI({ face, showAnalyze, showVault }) {
+  // "Show passphrase" checkboxes switch the listed fields between hidden and visible text.
+  document.querySelectorAll('[data-show-pass]').forEach((box) => box.addEventListener('change', () => {
+    box.dataset.showPass.split(',').forEach((id) => { $(id).type = box.checked ? 'text' : 'password'; });
+  }));
   // Messages are stored as functions so they can be re-translated when the language changes.
   let msgFn = () => '', msgClass = '';
   const setMsg = (fn, cls = '') => { msgFn = fn; msgClass = cls; renderMsg(); };

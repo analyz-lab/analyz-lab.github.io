@@ -121,6 +121,7 @@
       <form id="create-form">
         <input type="password" id="create-pass" autocomplete="new-password" data-i18n-ph="vault.pass" minlength="12" required>
         <input type="password" id="create-pass2" autocomplete="new-password" data-i18n-ph="vault.pass2" required>
+        <label class="show-pass"><input type="checkbox" data-show-pass="create-pass,create-pass2"> <span data-i18n="vault.show"></span></label>
         <button type="submit" data-i18n="vault.create"></button>
       </form>
       <p class="muted" data-i18n="vault.restore.p"></p>
@@ -130,6 +131,7 @@
       <h2 data-i18n="vault.locked.title"></h2>
       <form id="unlock-form">
         <input type="password" id="unlock-pass" autocomplete="current-password" data-i18n-ph="vault.pass" required>
+        <label class="show-pass"><input type="checkbox" data-show-pass="unlock-pass"> <span data-i18n="vault.show"></span></label>
         <button type="submit" data-i18n="vault.unlock"></button>
       </form>
     </div>

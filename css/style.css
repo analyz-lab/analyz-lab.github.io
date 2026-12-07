@@ -317,3 +317,5 @@ main { animation: rise .7s var(--ease) both; }
 .plan-list { display: grid; gap: 10px; margin: 10px 0; }
 .plan-box { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); display: grid; gap: 6px; justify-items: start; }
 .plan-box p { margin: 0; }
+
+.show-pass { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
