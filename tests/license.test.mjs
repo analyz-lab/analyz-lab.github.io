@@ -23,5 +23,7 @@ await assert.rejects(verifyLicense(token, pub, Date.now() / 1000 + 31 * 86400), 
 const { CONFIG } = await import('../js/config.js');
 assert.ok(await verifyAdmin('School0479', CONFIG.admin), 'the admin password is accepted');
 assert.ok(!(await verifyAdmin('school0479', CONFIG.admin)), 'a wrong password is rejected');
+assert.ok(await verifyAdmin('School0479!', CONFIG.adminOff), 'the admin-off password is accepted');
+assert.ok(!(await verifyAdmin('School0479!', CONFIG.admin)), 'the off password does not switch admin on');
 assert.ok(!JSON.stringify(CONFIG).includes('School0479'), 'the password itself is not in the config');
 console.log('license tests passed');

@@ -56,7 +56,7 @@ export function initUpgrade({ paywall }) {
       e.preventDefault();
       const ok = await paywall.unlockAdmin(input.value);
       input.value = '';
-      note.textContent = t(ok ? 'admin.ok' : 'admin.bad');
+      note.textContent = t(ok ? `admin.${ok}` : 'admin.bad');
       note.className = ok ? 'status' : 'status error';
     });
     panel.replaceChildren(el('h3', '', t('admin.title')), form, note);

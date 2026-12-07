@@ -72,19 +72,28 @@ export function initPaywall() {
       msg.textContent = err instanceof AppError ? errorText(err) : t('err.unexpected', { message: err.message }); msg.className = 'status error';
     }
   });
-  // True when the password is right; then admin access (the Max plan) is switched on and remembered.
+  // Returns 'on' or 'off' when the password switches admin access (the Max plan) on or off, otherwise null.
   async function unlockAdmin(password) {
-    if (!(await verifyAdmin(password, CONFIG.admin))) return false;
-    write(ADMIN_KEY, CONFIG.admin.hash);
-    setPlan('max');
-    return true;
+    if (await verifyAdmin(password, CONFIG.admin)) {
+      write(ADMIN_KEY, CONFIG.admin.hash);
+      setPlan('max');
+      return 'on';
+    }
+    if (await verifyAdmin(password, CONFIG.adminOff)) {
+      try { localStorage.removeItem(ADMIN_KEY); } catch { /* nothing stored */ }
+      setPlan('free');
+      const saved = read(LICENSE_KEY);
+      if (saved) { try { await check(saved); } catch { /* an expired or invalid key leaves the free plan */ } }
+      return 'off';
+    }
+    return null;
   }
   $('admin-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const ok = await unlockAdmin($('admin-input').value);
     $('admin-input').value = '';
     if (ok) {
-      msg.textContent = t('admin.ok'); msg.className = 'status';
+      msg.textContent = t(`admin.${ok}`); msg.className = 'status';
       setTimeout(() => dlg.close(), 900);
     } else {
       msg.textContent = t('admin.bad'); msg.className = 'status error';
