@@ -10,7 +10,7 @@ import { settings } from './settings.js';
 const EASE = 12;        // per second: higher follows the scroll more tightly
 
 // A soft studio environment, so the steel has something to reflect.
-function buildEnvironment(renderer) {
+export function buildEnvironment(renderer) {
   const room = new THREE.Scene();
   room.add(new THREE.Mesh(new THREE.BoxGeometry(14, 14, 14), new THREE.MeshBasicMaterial({ color: 0x3a3f46, side: THREE.BackSide })));
   const panel = (color, size, pos) => {
