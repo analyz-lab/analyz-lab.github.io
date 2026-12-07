@@ -3,6 +3,8 @@ import { analyzeFront, analyzeProfile, TIERS, tierIndex, overall as overall_ } f
 import { TIPS, GENERAL_TIPS } from './tips.js';
 import { isLowRes, upscaleBlob } from './upscale.js';
 import { createOverlay } from './overlay.js';
+import { initCompare } from './compare.js';
+import { idealLandmarks, warpPhoto } from './morph.js';
 import { AppError } from './errors.js';
 import { countUp } from './polish.js';
 import { t, metricText, unitText, formatNumber, errorText } from './i18n.js';
@@ -99,6 +101,11 @@ export function initFace({ onSave, onAnalyzed, paywall }) {
   };
   const state = { front: null, profile: null };
   const overlay = createOverlay(ui.overlay);
+  const compare = initCompare();
+  // "What if it were perfect" previews: the choice per tab, and finished previews by photo and measurements.
+  const choice = {};
+  const previews = new Map();
+  let previewJob = 0;
   let shownKey = null;
   let tab = 'overview';
   let nextId = 1;
@@ -179,6 +186,8 @@ export function initFace({ onSave, onAnalyzed, paywall }) {
     const kind = tab === 'profile' ? 'profile' : (tab === 'overview' || tab === 'ascend') ? (state.front ? 'front' : 'profile') : 'front';
     const s = state[kind];
     ui.info.replaceChildren();
+    previewJob++;
+    compare.hide();
     if (!s) {
       overlay.clear(); shownKey = null;
       ui.info.append(textEl('p', 'muted', t(tab === 'profile' ? 'need.profile' : 'need.front')));
@@ -194,6 +203,11 @@ export function initFace({ onSave, onAnalyzed, paywall }) {
       ui.info.append(hero, ladderEl(overall));
       if (limitedBy) ui.info.append(textEl('div', 'warn-box', t('cap.note', { area: t(`a.${limitedBy}`) })));
       ui.info.append(textEl('p', 'muted fine', t('overview.hint')));
+      const weakest = Object.entries(s.result.aspects).sort((a, b) => a[1].score - b[1].score)[0];
+      ui.info.append(previewControls(kind, 'overview', [
+        ['weakest', t('preview.weakest', { area: t(`a.${weakest[0]}`) }), weakest[1].metrics.map((m) => m.id)],
+        ['perfect', t('preview.perfect'), s.result.metrics.map((m) => m.id)],
+      ]));
       showOverlay(kind, 'overview');
       return;
     }
@@ -214,6 +228,10 @@ export function initFace({ onSave, onAnalyzed, paywall }) {
     head.append(textEl('span', '', t(`a.${tab}`)), tierChip(aspect.score), textEl('span', 'big', String(aspect.score)));
     ui.info.append(head, barEl(aspect.score));
     for (const w of s.result.warnings) ui.info.append(textEl('div', 'warn-box', warningText(w)));
+    ui.info.append(previewControls(kind, tab, [
+      ['all', t('preview.area', { area: t(`a.${tab}`) }), aspect.metrics.map((m) => m.id)],
+      ...aspect.metrics.map((m) => [m.id, metricText(m).label, [m.id]]),
+    ]));
     for (const [n, m] of aspect.metrics.entries()) {
       const text = metricText(m);
       const card = document.createElement('div');
@@ -259,12 +277,64 @@ export function initFace({ onSave, onAnalyzed, paywall }) {
     ui.info.append(gen);
   }
 
+  // Dropdown that picks what to make perfect; `options` are [value, label, metric ids].
+  function previewControls(kind, area, options) {
+    const box = document.createElement('div');
+    box.className = 'preview-box';
+    const label = textEl('label', 'preview-label', t('preview.title'));
+    const select = document.createElement('select');
+    select.id = 'preview-select';
+    label.htmlFor = select.id;
+    for (const [value, text] of [['', t('preview.off')], ...options]) {
+      const o = document.createElement('option');
+      o.value = value; o.textContent = text;
+      select.append(o);
+    }
+    if (!options.some(([v]) => v === choice[area])) choice[area] = '';
+    select.value = choice[area];
+    const note = textEl('p', 'muted fine', t('preview.note'));
+    note.hidden = !choice[area];
+    select.addEventListener('change', () => {
+      choice[area] = select.value;
+      note.hidden = !select.value;
+      runPreview(kind, area, options.find(([v]) => v === select.value)?.[2]);
+    });
+    box.append(label, select, note);
+    queueMicrotask(() => runPreview(kind, area, options.find(([v]) => v === choice[area])?.[2]));
+    return box;
+  }
+
+  async function runPreview(kind, area, ids) {
+    const job = ++previewJob;
+    if (!ids) { compare.hide(); return; }
+    const s = state[kind];
+    const key = `${s.id}:${ids.join(',')}`;
+    if (!previews.has(key)) {
+      compare.hide();
+      setStatus(() => t('preview.busy', { pct: 0 }), 'busy');
+      const lms = await idealLandmarks(s.lms, s.canvas.width, s.canvas.height, kind, ids, (f) => {
+        if (job === previewJob) setStatus(() => t('preview.busy', { pct: Math.round(f * 100) }), 'busy');
+      });
+      const analyze = kind === 'front' ? analyzeFront : analyzeProfile;
+      previews.set(key, { lms, canvas: warpPhoto(s.canvas, s.lms, lms), result: analyze(lms, s.canvas.width, s.canvas.height) });
+      if (job === previewJob) setStatus(() => '', '');
+    }
+    if (job !== previewJob) return;
+    const p = previews.get(key);
+    compare.show({ ...overlayArgs(kind, area), source: p.canvas, lms: p.lms, cropLms: s.lms, metrics: area === 'overview' ? [] : p.result.aspects[area].metrics });
+  }
+
+  const overlayArgs = (kind, area) => {
+    const s = state[kind];
+    return { source: s.canvas, lms: s.lms, W: s.canvas.width, H: s.canvas.height, area, metrics: area === 'overview' ? [] : s.result.aspects[area].metrics, label: fmt, caption: (key, params) => t(`phase.${key}`, params), metricName: (m) => metricText(m).label };
+  };
+
   function showOverlay(kind, area) {
     const s = state[kind];
     const key = `${s.id}:${area}`;
     const animate = key !== shownKey; // draw the lines in only when the photo or tab changed
     shownKey = key;
-    overlay.show({ source: s.canvas, lms: s.lms, W: s.canvas.width, H: s.canvas.height, area, metrics: area === 'overview' ? [] : s.result.aspects[area].metrics, label: fmt, caption: (key, params) => t(`phase.${key}`, params), metricName: (m) => metricText(m).label }, { animate });
+    overlay.show(overlayArgs(kind, area), { animate });
   }
 
   // ---------- events ----------

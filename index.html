@@ -97,7 +97,15 @@
         <button data-tab="ascend" data-i18n="tab.ascend"></button>
       </nav>
       <div id="aspect-view" class="split">
-        <div class="canvas-wrap"><canvas id="overlay" width="720" height="540"></canvas></div>
+        <div class="canvas-wrap">
+          <div id="compare" class="compare">
+            <canvas id="overlay" width="720" height="540"></canvas>
+            <canvas id="overlay-after" class="compare-after" width="720" height="540" hidden></canvas>
+            <div id="compare-line" class="compare-line" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" data-i18n-aria="preview.slider" hidden></div>
+            <span id="compare-now" class="compare-tag compare-now" data-i18n="preview.now" hidden></span>
+            <span id="compare-ideal" class="compare-tag compare-ideal" data-i18n="preview.ideal" hidden></span>
+          </div>
+        </div>
         <div id="aspect-info"></div>
       </div>
       <p class="muted fine" data-i18n="scores.note"></p>

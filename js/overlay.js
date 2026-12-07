@@ -76,7 +76,8 @@ export function createOverlay(canvas) {
   function paint(clock, activeId) {
     const { source, lms, W, H, area, metrics, label } = current;
     const focus = area === 'overview' ? OUTLINES.oval.ids : ASPECTS[area].focus;
-    const fp = focus.map((i) => [lms[i].x * W, lms[i].y * H]);
+    const crop = current.cropLms ?? lms; // the "after" view is cut out exactly like the photo it is compared with
+    const fp = focus.map((i) => [crop[i].x * W, crop[i].y * H]);
     const xs = fp.map((q) => q[0]), ys = fp.map((q) => q[1]);
     const pad = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), W * 0.2) * (area === 'overview' ? 0.45 : 0.3);
     const x0 = Math.max(0, Math.min(...xs) - pad), x1 = Math.min(W, Math.max(...xs) + pad);
