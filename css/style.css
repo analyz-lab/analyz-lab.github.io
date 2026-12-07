@@ -312,3 +312,8 @@ main { animation: rise .7s var(--ease) both; }
 .rank-pos { min-width: 36px; font-weight: 700; color: var(--muted); }
 .rank-score { font-size: 22px; min-width: 40px; }
 .rank-row .danger { margin-left: auto; padding: 4px 10px; font-size: 13px; }
+
+/* plans */
+.plan-list { display: grid; gap: 10px; margin: 10px 0; }
+.plan-box { padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, .04); display: grid; gap: 6px; justify-items: start; }
+.plan-box p { margin: 0; }

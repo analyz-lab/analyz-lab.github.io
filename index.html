@@ -101,10 +101,16 @@
   <div id="mode-ranking" hidden>
     <div class="panel">
       <h2 data-i18n="ranking.title"></h2>
-      <p class="muted" data-i18n="ranking.note"></p>
-      <ol id="ranking-list" class="rank-list"></ol>
-      <p id="ranking-empty" class="muted" data-i18n="ranking.empty"></p>
-      <button id="ranking-clear" class="danger" hidden data-i18n="ranking.clear"></button>
+      <div id="ranking-lock" hidden>
+        <p class="muted" id="ranking-lock-text"></p>
+        <button id="ranking-unlock" class="go-small" data-i18n="ranking.unlock"></button>
+      </div>
+      <div id="ranking-body">
+        <p class="muted" data-i18n="ranking.note"></p>
+        <ol id="ranking-list" class="rank-list"></ol>
+        <p id="ranking-empty" class="muted" data-i18n="ranking.empty"></p>
+        <button id="ranking-clear" class="danger" hidden data-i18n="ranking.clear"></button>
+      </div>
     </div>
   </div>
 
@@ -174,7 +180,7 @@
 <dialog id="paywall" aria-labelledby="paywall-title">
   <h2 id="paywall-title" data-i18n="paywall.title"></h2>
   <p data-i18n="paywall.text"></p>
-  <a id="pay-link" class="go-small" target="_blank" rel="noopener noreferrer" data-i18n="paywall.buy"></a>
+  <div id="plan-list" class="plan-list"></div>
   <h3 data-i18n="paywall.have"></h3>
   <form id="license-form">
     <input type="text" id="license-input" autocomplete="off" spellcheck="false" data-i18n-ph="paywall.ph" required>

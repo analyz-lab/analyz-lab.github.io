@@ -40,7 +40,7 @@ $('lang').addEventListener('click', (e) => {
 });
 
 let vaultUI = null;
-const ranking = initRanking();
+const ranking = initRanking({ paywall });
 const face = initFace({ onSave: (items) => vaultUI.save(items), onAnalyzed: (scores) => ranking.add(scores), paywall });
 vaultUI = initVaultUI({ face, showAnalyze: () => showMode('analyze'), showVault: () => showMode('vault') });
 vaultUI.show();

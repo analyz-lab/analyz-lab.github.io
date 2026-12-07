@@ -159,8 +159,9 @@ export function initFace({ onSave, onAnalyzed, paywall }) {
       row.className = 'quality-row';
       const text = document.createElement('div');
       text.append(textEl('b', '', t('upscale.low', { photo: t(`photo.${kind}`), w: s.size.width, h: s.size.height })), textEl('span', 'muted fine', ` ${t('upscale.note')}`));
-      const btn = textEl('button', 'upscale-btn', t('upscale.btn'));
-      btn.addEventListener('click', () => upscale(kind));
+      const locked = !paywall.allows('upscale');
+      const btn = textEl('button', 'upscale-btn', locked ? t('lock.btn', { plan: t(`plan.${paywall.planFor('upscale')}`) }) : t('upscale.btn'));
+      btn.addEventListener('click', () => (locked ? paywall.open() : upscale(kind)));
       row.append(text, btn);
       ui.quality.append(row);
     }
@@ -197,7 +198,13 @@ export function initFace({ onSave, onAnalyzed, paywall }) {
       return;
     }
     if (tab === 'ascend') {
-      renderAscend();
+      if (paywall.allows('ascend')) renderAscend();
+      else {
+        const lock = textEl('div', 'warn-box', t('lock.text', { plan: t(`plan.${paywall.planFor('ascend')}`) }));
+        const open = textEl('button', 'go-small', t('lock.btn', { plan: t(`plan.${paywall.planFor('ascend')}`) }));
+        open.addEventListener('click', () => paywall.open());
+        ui.info.append(lock, open);
+      }
       showOverlay(kind, 'overview');
       return;
     }
@@ -269,6 +276,7 @@ export function initFace({ onSave, onAnalyzed, paywall }) {
     const input = $(`file-${kind}`);
     input.addEventListener('change', () => { const f = input.files[0]; if (f) analyze(kind, f, false); input.value = ''; });
   }
+  document.addEventListener('planchange', () => { if (state.front || state.profile) render(); });
   document.addEventListener('languagechange', () => {
     renderStatus();
     ui.saveMsg.textContent = saveMsgFn();

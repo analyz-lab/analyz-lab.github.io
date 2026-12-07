@@ -9,8 +9,12 @@ const $ = (id) => document.getElementById(id);
 const load = () => JSON.parse(localStorage.getItem(KEY) ?? '[]');
 const store = (entries) => localStorage.setItem(KEY, JSON.stringify(entries));
 
-export function initRanking() {
+export function initRanking({ paywall }) {
   function render() {
+    const allowed = paywall.allows('ranking');
+    $('ranking-lock').hidden = allowed;
+    $('ranking-body').hidden = !allowed;
+    if (!allowed) { $('ranking-lock-text').textContent = t('lock.text', { plan: t(`plan.${paywall.planFor('ranking')}`) }); return; }
     const entries = load().sort((a, b) => b.score - a.score || b.at.localeCompare(a.at));
     $('ranking-empty').hidden = entries.length > 0;
     $('ranking-clear').hidden = entries.length === 0;
@@ -39,6 +43,8 @@ export function initRanking() {
     }));
   }
 
+  $('ranking-unlock').addEventListener('click', () => paywall.open());
+  document.addEventListener('planchange', render);
   $('ranking-clear').addEventListener('click', () => {
     if (!confirm(t('ranking.confirm'))) return;
     store([]);

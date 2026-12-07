@@ -1,4 +1,4 @@
-// Licence keys: "payload.signature", both base64url. The payload is JSON {id, exp} (exp in Unix seconds) and the
+// Licence keys: "payload.signature", both base64url. The payload is JSON {id, plan, exp} (plan is pro or max, exp in Unix seconds) and the
 // signature is ECDSA P-256 / SHA-256 over the payload text. The site only holds the public key, so it can check a
 // key without any server and without learning anything about the buyer.
 import { AppError } from './errors.js';
@@ -14,6 +14,7 @@ export async function verifyLicense(token, publicJwk, nowSec = Date.now() / 1000
   const ok = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, sig, payload);
   if (!ok) throw new AppError('license_invalid');
   const data = JSON.parse(new TextDecoder().decode(payload));
+  if (data.plan !== 'pro' && data.plan !== 'max') throw new AppError('license_invalid');
   if (typeof data.exp !== 'number' || data.exp < nowSec) throw new AppError('license_expired');
   return data;
 }
