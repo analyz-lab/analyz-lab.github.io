@@ -57,6 +57,7 @@
     <button data-mode="analyze" class="active" data-i18n="mode.analyze"></button>
     <button data-mode="vault"><span data-i18n="mode.vault"></span> <span id="vault-badge" class="badge"></span></button>
     <button data-mode="ranking" data-i18n="mode.ranking"></button>
+    <button data-mode="dashboard" id="dashboard-tab" data-i18n="mode.dashboard" hidden></button>
   </nav>
 
   <div id="mode-analyze">
@@ -109,6 +110,17 @@
         <div id="aspect-info"></div>
       </div>
       <p class="muted fine" data-i18n="scores.note"></p>
+    </div>
+  </div>
+
+  <div id="mode-dashboard" hidden>
+    <div class="panel">
+      <div class="dash-head">
+        <h2 data-i18n="dash.title"></h2>
+        <button id="dashboard-refresh" type="button" data-i18n="dash.refresh"></button>
+      </div>
+      <p id="dashboard-status" class="muted" role="status"></p>
+      <div id="dashboard-body"></div>
     </div>
   </div>
 
