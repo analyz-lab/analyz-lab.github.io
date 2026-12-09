@@ -211,6 +211,14 @@
 <dialog id="settings" aria-labelledby="settings-title">
   <h2 id="settings-title" data-i18n="settings.title"></h2>
   <div class="set-row">
+    <label for="set-design" data-i18n="settings.design"></label>
+    <select id="set-design">
+      <option value="auto" data-i18n="settings.design.auto"></option>
+      <option value="3d" data-i18n="settings.design.3d"></option>
+      <option value="lite" data-i18n="settings.design.lite"></option>
+    </select>
+  </div>
+  <div class="set-row lite-off">
     <label for="set-fps" data-i18n="settings.fps"></label>
     <select id="set-fps">
       <option value="30">30</option>
@@ -225,7 +233,7 @@
     <span id="set-vibrancy-val" class="muted"></span>
   </div>
   <label class="set-row set-check"><input type="checkbox" id="set-motion"> <span data-i18n="settings.motion"></span></label>
-  <label class="set-row set-check"><input type="checkbox" id="set-intro"> <span data-i18n="settings.intro"></span></label>
+  <label class="set-row set-check lite-off"><input type="checkbox" id="set-intro"> <span data-i18n="settings.intro"></span></label>
   <label class="set-row set-check"><input type="checkbox" id="set-sound"> <span data-i18n="settings.sound"></span></label>
   <button id="settings-reset" type="button" data-i18n="settings.reset"></button>
 
